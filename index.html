@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veri toplama formu</title>
+<meta name="claude:search" content="Hemşirelik öğrencileri için cerrahi hasta veri toplama formu uygulaması. Öğrenci hasta bilgilerini bölüm bölüm telefonda doldurur, veriler cihazda saklanır ve form PDF olarak alınır. Mavi başlıklı, sade, mobil form ekranı.">
+<meta name="theme-color" content="#0b4f8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0e1620);--card:light-dark(#fff,#16212e);--ink:light-dark(#10202f,#e6edf5);--mut:light-dark(#566577,#9aabbd);--line:light-dark(#d5dde7,#2a3a4c);--pri:#0b4f8a;--pri2:light-dark(#0b4f8a,#8fc3f0);--acc:#c1121f;--ok:light-dark(#1d7a46,#6fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{background:var(--pri);color:#fff;padding:14px 16px 12px}
+header .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header h1{font-size:20px;line-height:1.15;margin:0;font-weight:700}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+header button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:10px;min-height:40px;padding:0 12px;font:inherit;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+.note{font-size:14px;color:var(--mut);margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.del{color:var(--acc)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.opt:focus-within{outline:3px solid #8fc3f0;outline-offset:2px}
+.list{display:grid;gap:10px;margin:14px 0}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.rec b{display:block;font-size:17px}
+.rec span{font-size:14px;color:var(--mut)}
+.rec .grow{flex:1}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:38px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.soon{color:var(--mut)}
+h2{font-size:26px;line-height:1.1;margin:8px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.f>label,.f>.lb{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+input[type=text],input[type=number],input[type=date],input[type=time],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ref{font-size:13px;color:var(--mut);font-weight:400;margin-left:4px}
+.lab3 input{text-align:center}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;background:var(--bg);cursor:pointer;font-size:15px}
+.opt input{width:20px;height:20px;margin:0;accent-color:var(--pri)}
+.opt.on{border-color:var(--pri2);background:light-dark(#e6f0fa,#1b3550)}
+.xt{margin-top:8px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.hint button{font:inherit;font-size:13px;color:var(--pri2);background:none;border:0;text-decoration:underline;padding:4px;cursor:pointer}
+.warn{font-size:13px;color:var(--acc);margin-top:6px}
+.gh{font-size:18px;line-height:1.2;margin:24px 0 10px;color:var(--pri2)}
+.calc{border-color:var(--pri2)}
+.calc .cv{font-weight:700;font-size:16px}
+.opt.blk{width:100%;align-items:flex-start;padding:10px 12px}
+.opt.blk input{margin-top:2px;flex:none}
+.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;font-weight:400;margin-top:2px}
+[hidden]{display:none!important}
+.soonbox{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--mut)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bar .grow{flex:1;font-size:13px;color:var(--ok)}
+.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg.open{display:flex}
+.dlg .box{background:var(--card);border-radius:16px;padding:18px;max-width:420px;width:100%}
+.dlg .box p{margin:0 0 16px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:10;max-width:90vw}
+.toast.show{display:block}
+@media (prefers-reduced-motion:no-preference){.chip,.opt,.btn{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header><div class="in" id="hdr"><div style="flex:1"><h1>Veri toplama formu</h1><p>Cerrahi Hastalıkları Hemşireliği · HMF 202</p></div></div></header>
+<main id="app"><p class="note">Yükleniyor…</p></main>
+<div class="bar" id="bar" hidden><div class="in"><button class="btn" id="prev" type="button">Önceki</button><span class="grow" id="saved"></span><button class="btn" id="next" type="button">Sonraki</button><button class="btn pri" id="pdf" type="button">PDF al</button></div></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box"><p id="dlgT"></p><div class="acts"><button class="btn" id="dlgNo" type="button">Vazgeç</button><button class="btn pri" id="dlgYes" type="button">Tamam</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js" defer></script>
+<script>
+'use strict';
+{
+/* ---------- Form şeması ----------
+   Alan türleri: text, area, num, date, time, radio, checks
+   o: seçenekler; seçenekte x varsa seçilince açıklama kutusu açılır.
+   Ek: h (alt başlık), calc (otomatik hesap, c:d=>metin), if:d=>bool (koşullu alan), hint:d=>metin */
+const YN=[{v:'Evet'},{v:'Hayır'}];
+const NRS_ON=['nrsBki','nrsKilo','nrsAlim','nrsAgir'];
+const N=v=>{const x=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)?x:null};
+const fmt=x=>x.toFixed(1).replace('.',',');
+function bki(d){const b=N(d.boy),k=N(d.kilo);return b>0&&k>0?k/((b/100)**2):null}
+function nrsYes(d){return NRS_ON.some(k=>d[k]&&d[k].v==='Evet')}
+const sc=r=>r&&r.v?parseInt(r.v,10):null;
+function nrsText(d){
+  const a=sc(d.nrsBeslenme),b=sc(d.nrsSiddet);
+  if(a==null||b==null)return 'İki tablodan da birer seçenek işaretleyince hesaplanır.';
+  const y=N(d.yas),yp=y!=null&&y>=70?1:0,t=a+b+yp;
+  return `Beslenme ${a} + hastalık şiddeti ${b} + yaş ${yp} = ${t}. `+(t>=3?'Puan ≥3: beslenme riski mevcut, beslenme planı başlatılır.':'Puan <3: haftada bir NRS 2002 değerlendirmesi yapılır. Büyük bir cerrahi planlanıyorsa önlem amaçlı beslenme planı uygulanır.')+(y==null?' Yaş 1. bölümde girilmediği için yaş puanı 0 sayıldı.':'');
+}
+/* Bölüm sonundaki "önemli veriler + hemşirelik tanıları" bloğu (tanılar formdaki sırayla) */
+function taniBlok(p,list){return [
+  {k:p+'_hT',h:'Önemli veriler ve hemşirelik tanıları'},
+  {k:p+'Veri',l:'Bir araya getirilmiş önemli veriler',t:'area'},
+  {k:p+'Tani',l:'Hemşirelik tanıları',t:'checks',o:[...list.map(v=>({v})),{v:'Diğer',x:'Açıklayınız'}]}]}
+/* Ailesel risk faktörleri: her hastalık için Var/Yok + ilişkisi */
+const AILE=[['DM','Diabetes mellitus'],['KVH','Kardiyovasküler hastalıklar'],['Sol','Solunum hastalıkları'],['HT','Hipertansiyon'],['Bob','Böbrek hastalıkları'],['Str','Stroke'],['Men','Mental hastalıklar'],['Kan','Kanser']];
+/* Sıvı al-çıkar: formdaki iki saat/tarih sütunu = iki ölçüm */
+const IO_AL=[['oral','Oral'],['tup','Tüple beslenme'],['iv','IV'],['dig','Diğer']],IO_CIK=[['idrar','İdrar'],['ng','NG / dren'],['kusma','Kusma'],['diski','Dışkı'],['cdig','Diğer']];
+const ioSum=(d,c,L)=>{let s=0,n=0;L.forEach(([k])=>{const v=N(d['io'+c+'_'+k]);if(v!=null){s+=v;n++}});return n?s:null};
+const ml=x=>String(Math.round(x*10)/10).replace('.',',')+' ml';
+function ioCol(c){const row2=(L,pre)=>{const r=[];for(let i=0;i<L.length;i+=2)r.push({row:L.slice(i,i+2).map(([k,l])=>({k:'io'+c+'_'+k,l:pre+l+' (ml)',t:'num'}))});return r};
+  return [{k:'_hIo'+c,h:c+'. ölçüm'},
+  {row:[{k:'io'+c+'_t',l:'Tarih / saat aralığı',t:'text',ph:'Örn. 18.12 08.00–16.00'},{k:'io'+c+'_sure',l:'Süre',t:'radio',o:[{v:'8 saat'},{v:'24 saat'}]}]},
+  ...row2(IO_AL,'Aldığı: '),
+  {k:'io'+c+'_alT',l:'Aldığı toplam',t:'calc',c:d=>{const a=ioSum(d,c,IO_AL);return a==null?'Değer girince hesaplanır':ml(a)}},
+  ...row2(IO_CIK,'Çıkardığı: '),
+  {k:'io'+c+'_cikT',l:'Çıkardığı toplam',t:'calc',c:d=>{const a=ioSum(d,c,IO_CIK);return a==null?'Değer girince hesaplanır':ml(a)}},
+  {k:'io'+c+'_den',l:'Sıvı dengesi (aldığı − çıkardığı)',t:'calc',c:d=>{const a=ioSum(d,c,IO_AL),b=ioSum(d,c,IO_CIK);if(a==null||b==null)return 'Aldığı ve çıkardığı girilince hesaplanır';const t=a-b;return (t>0?'+':t<0?'−':'')+ml(Math.abs(t))+(t>0?' (pozitif denge)':t<0?' (negatif denge)':' (dengede)')}}]}
+const BRADEN=[
+  ['bDuyu','Duyu / algı',['Tamamen sınırlı','Çok sınırlı','Hafif sınırlı','Bozulma yok']],
+  ['bNem','Nem',['Sürekli nemli','Çok nemli','Ara sıra nemli','Nadiren nemli']],
+  ['bAktivite','Aktivite',['Yatağa bağımlı','Sandalyede','Ara sıra yürüyor','Sık sık yürüyor']],
+  ['bHareket','Hareketlilik',['İmmobil','Çok sınırlı','Hafif sınırlı','Sınırlama yok']],
+  ['bBeslenme','Beslenme',['Çok kötü','Yetersiz','Yeterli','Çok iyi']],
+  ['bSurtunme','Sürtünme',['Problem','Olası problem','Problem yok','Bozulma yok']]];
+function bradenText(d){const s=BRADEN.map(([k])=>sc(d[k]));const n=s.filter(x=>x!=null).length;
+  if(n<6)return `Altı maddenin hepsini işaretleyince hesaplanır (${n}/6).`;
+  const t=s.reduce((a,b)=>a+b,0);return `Toplam ${t}. `+(t<16?'16’dan az: basınç yarası riski var.':'16 ve üzeri: formdaki ölçüte göre basınç yarası riski yok.')}
+/* Aktivite: yaşam bulguları (3 ölçüm), periferik nabız gücü, GYA, İTAKİ (ilk + yeniden) */
+const isVar=(d,k)=>d[k]&&d[k].v==='Var',isEvet=(d,k)=>d[k]&&d[k].v==='Evet';
+function vsRow(c){return [{k:'_hVs'+c,h:c+'. ölçüm'},
+  {row:[{k:'vs'+c+'_t',l:'Tarih / saat',t:'text',ph:'Örn. 18.12 08.00'},{k:'vs'+c+'_ates',l:'Ateş (°C)',t:'num',rng:[34,43]}]},
+  {row:[{k:'vs'+c+'_nabiz',l:'Nabız (/dk)',t:'num',rng:[20,250]},{k:'vs'+c+'_sol',l:'Solunum (/dk)',t:'num',rng:[4,70]}]},
+  {row:[{k:'vs'+c+'_kb',l:'Kan basıncı (mmHg)',t:'text',ph:'Örn. 120/80'},{k:'vs'+c+'_spo2',l:'Satürasyon (%)',t:'num',rng:[50,100]}]}]}
+const NABIZ=[['Rad','Radial'],['Bra','Brakial'],['Fem','Femoral'],['Pop','Popliteal'],['DP','Dorsalis pedis'],['PT','Posterior tibial']];
+const GUC=['0 · Yok','1 · Zayıf','2 · Orta','3 · Güçlü','D · Doppler'].map(v=>({v}));
+const GYA=[['gyaYeme','Yeme / içme'],['gyaBanyo','Banyo'],['gyaGiyinme','Giysileri giyme'],['gyaTuvalet','Tuvalet'],['gyaYatak','Yatak hareketi'],['gyaTransfer','Transfer'],['gyaAmbulasyon','Ambulasyon']];
+const GYA_O=['0 · Bağımsız, yardım gerektirmez','1 · Yardımcı araç kullanımı gerekli','2 · Bir kişinin yardımı gerekli','3 · Bir kişinin yardımı ve yardımcı araç gerekli','4 · İki kişinin yardımı gerekli, bağımlı'].map(v=>({v}));
+const scSum=o=>o?Object.keys(o).reduce((a,k)=>a+(parseInt(k,10)||0),0):0;
+const ITAKI_R=['yas','bilinc','dusme','komor','bosaltim','gorme','riskIlac','ekipman'];
+function itakiPuan(d,p){let t=0,n=0;ITAKI_R.forEach(k=>{const v=sc(d[p+k]);if(v!=null){t+=v;n++}});
+  const h=d[p+'hareket'],i4=d[p+'ilac4'];if(h&&Object.keys(h).length){t+=scSum(h)}if(i4&&Object.keys(i4).length){t+=scSum(i4)}
+  return {t,n}}
+function itakiCol(c){const p='it'+c+'_',r=(k,l,o,x)=>Object.assign({k:p+k,l,t:'radio',o:o.map(v=>({v}))},x||{});
+  return [{k:'_hIt'+c,h:c===1?'İTAKİ: ilk değerlendirme':'İTAKİ: yeniden değerlendirme'},
+  {k:p+'tarih',l:'Tarih',t:'date'},
+  {k:p+'gerekce',l:'Değerlendirme gerekçesi',t:'radio',o:['1 · İlk değerlendirme','2 · Post-op dönem','3 · Hasta düşmesi','4 · Bölüm değişikliği','5 · Durum değişikliği'].map(v=>({v}))},
+  r('yas','Yaş',['0 · 60 yaş altı','1 · 60–69 yaş','2 · 70–79 yaş','3 · 80 ve üstü'],{hint:d=>{const y=N(d.yas);if(y==null||!d[p+'yas'])return '';const e=y>=80?3:y>=70?2:y>=60?1:0;return e!==sc(d[p+'yas'])?`Dikkat: 1. bölümde yaş ${y} girilmiş, puan ${e} olmalı.`:''}}),
+  r('bilinc','Bilinç durumu',['0 · Bilinç açık, oryante','1 · Bilinci kapalı','2 · Bilinç bozukluğu var (konfüze, letarjik)']),
+  r('dusme','Düşme hikâyesi',['0 · 6 ay içinde düşme öyküsü yok','3 · 6 ay içinde düşme öyküsü var'],{hint:d=>d.dusmeOyku&&d[p+'dusme']&&((d.dusmeOyku.v==='Evet')!==(sc(d[p+'dusme'])===3))?'Dikkat: yukarıdaki “Düşme öyküsü” yanıtıyla uyuşmuyor, kontrol et.':''}),
+  r('komor','Hastalıklar / komorbiditeler (hipotansiyon, vertigo, serebrovasküler hastalık, Parkinson, uzuv kaybı, nöbet, artrit, osteoporoz, kırıklar)',['0 · Hiçbiri yok','1 · En fazla ikisi var','2 · Üç ve daha fazlası var']),
+  {k:p+'hareket',l:'Hareket kabiliyeti (uyanları işaretle)',t:'checks',o:['5 · Ayakta / yürürken fiziksel desteğe ihtiyacı var','10 · Ayakta / yürürken denge bozukluğu var','2 · Baş dönmesi var'].map(v=>({v}))},
+  r('bosaltim','Boşaltım ihtiyacı',['0 · Yok','1 · Üriner / fekal inkontinans var']),
+  r('gorme','Görme durumu',['0 · Görme bozukluğu yok','2 · Görme bozukluğu var (katarakt, gözlük vb.)','10 · İleri derecede görme engeli var']),
+  {k:p+'ilac4',l:'İlaç kullanımı',t:'checks',o:[{v:'2 · 4’ten fazla ilaç kullanımı var'}]},
+  r('riskIlac','Son 1 hafta içinde riskli ilaç kullanımı',['0 · Yok','2 · En çok iki riskli ilaç','3 · Üç ve daha fazla riskli ilaç']),
+  r('ekipman','Ekipman kullanımı (IV infüzyon, foley kateter, göğüs tüpü vb.)',['0 · Yok','1 · Hastaya bağlı 1–2 bakım ekipmanı','2 · Hastaya bağlı 3 ve üstü bakım ekipmanı']),
+  {k:p+'toplam',l:'İTAKİ toplam puanı',t:'calc',c:d=>{const {t,n}=itakiPuan(d,p);if(n<ITAKI_R.length)return `Tek seçimli ${ITAKI_R.length} maddenin hepsini işaretleyince hesaplanır (${n}/${ITAKI_R.length}).`;return `Toplam ${t}: `+(t>=10?'yüksek risk (10 ve üzeri).':'düşük risk (0–9).')}}]}
+/* Ağrı: formdaki 4 tarih/saat sütunu = 4 değerlendirme; kodlar yerine adıyla işaretlenir */
+const A_NIT=['İğneleyici','Yanıcı','Kramp','Kesici','Batıcı','Spazm / kasılma','Zonklayıcı'];
+const A_FARM=['IV non-steroid antiinflamatuar (NSAİİ)','Oral non-steroid antiinflamatuar','IM ilaç','Hasta kontrollü analjezi (PCA)','Opioidler'];
+const A_NON=['Masaj','Dikkati dağıtma','Müzik','Pozisyon','Sıcak / soğuk uygulama'];
+const A_YAN=['Yok','Sedasyon','Konstipasyon','Hipotansiyon','Bulantı – kusma','Kaşıntı','Üriner retansiyon','Uyuşukluk / karıncalanma'];
+const agriVar=d=>d.agriTur&&d.agriTur.v&&d.agriTur.v!=='Ağrı yok';
+const ckl=(L)=>[...L.map(v=>({v})),{v:'Diğer',x:'Açıklayınız'}];
+function agriCol(c){const p='ag'+c+'_',ic=d=>agriVar(d);return [{k:'_hAg'+c,h:c+'. ağrı değerlendirmesi',if:ic},
+  {row:[{k:p+'t',l:'Tarih / saat',t:'text',ph:'Örn. 18.12 10.00',if:ic},{k:p+'skor',l:'Ağrı skoru (0–10)',t:'num',rng:[0,10],if:ic}]},
+  {k:p+'nitelik',l:'Ağrı niteliği',t:'checks',o:ckl(A_NIT),if:ic},
+  {k:p+'farm',l:'Farmakolojik tedavi',t:'checks',o:ckl(A_FARM),if:ic},
+  {k:p+'nonfarm',l:'Nonfarmakolojik tedavi',t:'checks',o:ckl(A_NON),if:ic},
+  {k:p+'yan',l:'Yan etkiler',t:'checks',o:ckl(A_YAN),if:ic}]}
+function agriSeyir(d){const s=[1,2,3,4].map(c=>N(d['ag'+c+'_skor'])).filter(x=>x!=null);
+  if(!s.length)return 'Skor girilince gösterilir.';if(s.length===1)return 'Skor: '+s[0];
+  const f=s[s.length-1]-s[0];return s.join(' › ')+(f<0?` (${-f} puan azaldı)`:f>0?` (${f} puan arttı)`:' (değişmedi)')}
+function slotlar(p,n,bas,alan,tr='Ad'){const dolu=(d,i)=>!!(d[p+i+tr]&&String(d[p+i+tr]).trim());const r=[];
+  for(let i=1;i<=n;i++){const ic=i===1?null:d=>dolu(d,i-1),pi=i===1?null:d=>dolu(d,i);const ve=(a,b)=>a&&b?d=>a(d)&&b(d):(a||b);const e=x=>Object.assign(x,ic?{if:ve(ic,x.if)}:{},pi?{pif:ve(pi,x.pif)}:{});
+    r.push(e({k:'_h'+p+i,h:bas+' '+i}));alan(i).forEach(x=>r.push(x.row?e({row:x.row.map(y=>e(y))}):e(x)))}
+  return r}
+function slotSay(p,n){return d=>{let c=0;for(let i=1;i<=n;i++)if(d[p+i+'Ad']&&String(d[p+i+'Ad']).trim())c++;return c?c+' kayıt girildi.'+(c===n?' Alan doldu.':''):'Henüz kayıt yok. Adını yazdığında bir sonraki alan açılır.'}}
+const BK_N=12,BK_G=10;const dolu=v=>v!=null&&String(v).trim()!=='';
+const HAST_KONU=[['Eti','Etiyoloji','Hastalığın etiyolojisi','Hastada görülen etiyoloji'],['Fiz','Fizyopatoloji','Hastalığın fizyopatolojisi','Hastadaki fizyopatoloji'],['Tani','Tanı yöntemleri','Hastalığın tanı yöntemleri','Hastaya yapılan tanı yöntemleri'],['Bul','Klinik belirti ve bulgular','Hastalığın klinik belirti / bulguları','Hastada görülen klinik belirti / bulgular'],['Kom','Komplikasyonlar','Hastalığın komplikasyonları','Hastada görülen komplikasyonlar'],['Ted','Tedavi yöntemleri','Hastalığın tedavi yöntemleri','Hastaya yapılan tedavi yöntemleri'],['Hem','Hemşirelik yönetimi','Hemşirelik yönetimi','Hastaya yapılan hemşirelik yönetimi']];
+const TANISAL=[['Xray','X-ray'],['Usg','USG'],['Bt','BT'],['Mr','MR'],['Ekg','EKG'],['Biyopsi','Biyopsi'],['Endo','Endoskopi']];
+function labVar(d,k){return [1,2,3].some(i=>d[k+i]!=null&&String(d[k+i]).trim()!=='')}
+function labAralik(x,d){if(x.k==='lbHgb'&&d&&d.cinsiyet&&d.cinsiyet.v==='Erkek')return [13.5,17.5];return [x.lo,x.hi]}
+function labDurum(x,t,d){const v=N(t);if(v==null)return '';const [lo,hi]=labAralik(x,d);if(hi!=null&&v>hi)return 'yüksek';if(lo!=null&&v<lo)return 'düşük';return ''}
+function labUyari(x,d){const m=[1,2,3].map(i=>{const f=d[x.k+i]!=null&&String(d[x.k+i]).trim()!==''?labDurum(x,d[x.k+i],d):'';return f?i+'. tarih '+f:''}).filter(Boolean);
+  if(!m.length)return '';return 'Referans dışı: '+m.join(', ')+(x.k==='lbInr'?' (antikoagülan kullanıyorsa hedef 2–3).':'.')}
+function labTest(k,l,ref,lo,hi){const K='lb'+k;return [{k:K,l,t:'lab',ref,lo,hi,pif:d=>labVar(d,K)},{k:K+'Ac',l:l+' · neden istendi / anormal bulguların ilişkisi',t:'area',if:d=>labVar(d,K)}]}
+const GUN_ALAN=[['Saglik','Sağlık algısı – yönetimi'],['Beslenme','Beslenme – metabolik'],['Ilac','İlaçlar / sıvılar (adı, dozu, etkisi)'],['Bosaltim','Boşaltım'],['Aktivite','Aktivite – kendine bakım'],['Uyku','Uyku – dinlenme'],['Zihinsel','Zihinsel – algısal durum'],['Benlik','Kendini algılama'],['Rol','Rol – ilişkiler'],['Cinsellik','Cinsellik – üreme'],['Stres','Baş etme, stres toleransı'],['Deger','Değerler – inançlar']];
+function siviHesap(d,c){const t=N(d['si'+c+'_24']);if(t==null||t<=0)return null;const f=d.siSet&&d.siSet.v&&d.siSet.v.startsWith('60')?60:20;const h=t/24;return {s8:t/3,h,dds:h*f/60,f}}
+function siviIpucu(d,c,k,ad,bir){const r=siviHesap(d,c);if(!r)return '';const v=r[k],g=N(d['si'+c+'_'+k]);const yz=k==='dds'?String(Math.round(v)):fmt(v).replace(/,0$/,'');
+  if(g==null)return 'Hesapla, sonra yaz. Kontrol: '+yz+' '+bir+(k==='dds'?' ('+r.f+' damla/ml set)':'')+'.';
+  return Math.abs(g-v)<=(k==='dds'?1:0.5)?'Doğru.':'Kontrol et: 24 saatlik miktara göre '+ad+' '+yz+' '+bir+(k==='dds'?' ('+r.f+' damla/ml set)':'')+' olmalı.'}
+function siviCol(c){const p='si'+c+'_';return [
+  {k:'_hSi'+c,h:c+'. sıvı'},
+  {row:[{k:p+'24',l:'24 saatlik toplam sıvı (ml)',t:'num'},{k:p+'s8',l:'8 saatlik toplam sıvı (ml)',t:'num',hint:d=>siviIpucu(d,c,'s8','8 saatlik miktar','ml')}]},
+  {row:[{k:p+'h',l:'Saatte alacağı sıvı (ml)',t:'num',hint:d=>siviIpucu(d,c,'h','saatlik miktar','ml')},{k:p+'dds',l:'Dakika damla sayısı',t:'num',hint:d=>siviIpucu(d,c,'dds','damla sayısı','damla/dk')}]},
+  {k:p+'say',l:'İzlem kayıtları',t:'calc',c:d=>{let n=0;for(let i=1;i<=8;i++)if(d[p+'r'+i+'Saat'])n++;return n?n+' kayıt girildi.'+(n===8?' Alan doldu.':''):'Saati girince bir sonraki kayıt açılır.'}},
+  ...slotlar(p+'r',8,c+'. sıvı · kayıt',i=>{const q=p+'r'+i;return [
+   {row:[{k:q+'Tarih',l:'Tarih',t:'date'},{k:q+'Saat',l:'Saat',t:'time'}]},
+   {row:[{k:q+'Cins',l:'Sıvının cinsi',t:'text'},{k:q+'Seviye',l:'Şişe seviyesi (ml)',t:'num'}]},
+   {row:[{k:q+'Dds',l:'DDS',t:'num'},{k:q+'Giden',l:'Hastaya giden miktar (ml)',t:'num'}]},
+   {k:q+'Ac',l:'Açıklamalar',t:'text'}]},'Saat')].map(x=>c===1?x:siviPif(x))}
+function siviPif(x){const dolu=d=>!!(d.si2_24||d.si2_r1Saat||d.si2_r1Cins);const w=y=>{const o=y.pif;y.pif=o?d=>dolu(d)&&o(d):dolu;return y};if(x.row)x.row.forEach(w);return w(x)}
+const E=[{v:'Evet'}],EH=[{v:'Evet'},{v:'Hayır',x:'Açıklayınız'}],EHd=[{v:'Evet'},{v:'Hayır'}];
+const SECTIONS=[
+ {id:'tanitim',t:'Hasta tanıtım bilgileri',p:'Sayfa 1',f:[
+  {k:'ogrenciAd',l:'Öğrenci adı soyadı',t:'text'},
+  {k:'hastaAd',l:'Hasta adı soyadı (baş harfler)',t:'text',ph:'Örn. A.Y.'},
+  {k:'dosyaNo',l:'Dosya no',t:'text'},
+  {row:[{k:'kabulTarihi',l:'Kabul tarihi',t:'date'},{k:'taburcuTarihi',l:'Taburculuk tarihi',t:'date'}]},
+  {k:'cinsiyet',l:'Cinsiyet',t:'radio',o:[{v:'Kadın'},{v:'Erkek'}]},
+  {row:[{k:'yas',l:'Yaş',t:'num',min:0,max:120},{k:'is',l:'İşi',t:'text'}]},
+  {k:'egitim',l:'Eğitim düzeyi',t:'text'},
+  {k:'bilgiKaynagi',l:'Bilgi kaynağı',t:'checks',o:[{v:'Kendisi'},{v:'Yakını',x:'Yakınlık derecesi'},{v:'Sağlık elemanı',x:'Kim?'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'gelisYeri',l:'Geliş yeri',t:'radio',o:[{v:'Ev'},{v:'Acil'},{v:'Başka hastaneden sevk',x:'Hangi hastaneden?'}]},
+  {k:'adres',l:'Adres (il / ilçe)',t:'text',ph:'Örn. Antalya / Konyaaltı'},
+  {k:'tibbiTani',l:'Tıbbi tanısı',t:'area'},
+  {k:'ameliyatAdi',l:'Planlanan / uygulanan ameliyatın adı',t:'text'},
+  {k:'ameliyatTuru',l:'Ameliyat türü',t:'radio',o:[{v:'Acil'},{v:'Elektif'}]},
+  {k:'anesteziTuru',l:'Anestezi türü',t:'checks',o:[{v:'Genel anestezi'},{v:'Spinal anestezi'},{v:'Epidural anestezi'},{v:'Lokal anestezi'}]},
+  {row:[{k:'ameliyatTarihi',l:'Ameliyatın yapıldığı tarih',t:'date'},{k:'gelisSaati',l:'Kliniğe geliş saati',t:'time'}]},
+  {k:'postopGun',l:'Postoperatif gün',t:'num',min:0,max:365,postop:true}
+ ]},
+ {id:'saglik',t:'Sağlığın algılanması',p:'Sayfa 1',f:[
+  {k:'saglikSikayet',l:'Sağlık şikâyeti / öyküsü',t:'area'},
+  {k:'evdeUygulama',l:'Evde hastalığın tedavisi ile ilgili yaptığı uygulamalar (tedavi / tamamlayıcı / geleneksel)',t:'radio',o:[{v:'Yok'},{v:'Var',x:'Neler?'}]},
+  {k:'gecmisSaglik',l:'Geçmiş sağlık öyküsü (hastalıklar, başlangıç tarihleriyle)',t:'area'},
+  {k:'gecmisCerrahi',l:'Geçmiş cerrahi hikâyesi (ameliyatlar, tarihleriyle)',t:'area'},
+  {k:'_hYasam',h:'Yaşam stili nedeniyle sağlığını tehdit eden risk faktörleri'},
+  {k:'sigara',l:'Sigara kullanımı',t:'radio',o:[{v:'Var'},{v:'Yok'}]},
+  {row:[{k:'sigAdet',l:'Adet / gün',t:'num',if:d=>d.sigara&&d.sigara.v==='Var'},{k:'sigTip',l:'Tip',t:'text',if:d=>d.sigara&&d.sigara.v==='Var'}]},
+  {row:[{k:'sigYil',l:'Kaç yıldır içiyor',t:'num',if:d=>d.sigara&&d.sigara.v==='Var'},{k:'sigBirakma',l:'Bırakma isteği var mı?',t:'radio',o:YN,if:d=>d.sigara&&d.sigara.v==='Var'}]},
+  {k:'sigBirakZaman',l:'Bırakma zamanı (önceden içtiyse)',t:'text',if:d=>d.sigara&&d.sigara.v==='Yok'},
+  {row:[{k:'sigKacYil',l:'Kaç yıl içmiş',t:'num',if:d=>d.sigara&&d.sigara.v==='Yok'},{k:'sigNeKadar',l:'Günde ne kadar içmiş',t:'text',if:d=>d.sigara&&d.sigara.v==='Yok'}]},
+  {k:'digerRisk',l:'Diğer risk faktörleri',t:'checks',o:[{v:'Alkol'},{v:'Aktivite eksikliği'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'alerji',l:'Alerjileri',t:'area'},
+  {k:'_hAile',h:'Ailesel risk faktörleri'},
+  ...AILE.map(([k,l])=>({k:'aile'+k,l,t:'radio',o:[{v:'Var',x:k==='Kan'?'Türü ve ilişkisi':'İlişkisi (örn. annesi)'},{v:'Yok'}]})),
+  {k:'aileDiger',l:'Diğer (hastalık ve ilişkisi)',t:'text'},
+  {k:'izolasyon',l:'Uygulanan izolasyon',t:'checks',o:[{v:'Solunum'},{v:'Damlacık'},{v:'Temas'},{v:'Diğer',x:'Açıklayınız'}]},
+  ...taniBlok('saglik',['Risk / Yaralanma','Risk / İnfeksiyon','Risk / Bilgi eksikliği','Risk / Etkisiz sağlık yönetimi','Risk / Etkisiz sağlığı sürdürme','Terapötik rejimi etkisiz yönetme','Sağlık yönetimini güçlendirmeye hazır olma','Uyumsuzluk'])
+ ]},
+ {id:'beslenme',t:'Beslenme · NRS 2002',p:'Sayfa 2',f:[
+  {k:'_hAnt',h:'Antropometrik ölçümler'},
+  {row:[{k:'boy',l:'Boy (cm)',t:'num'},{k:'kilo',l:'Kilo (kg)',t:'num'}]},
+  {k:'bki',l:'Beden kitle indeksi',t:'calc',c:d=>{const b=bki(d);return b==null?'Boy ve kilo girilince hesaplanır':fmt(b)+' kg/m²'}},
+  {row:[{k:'kiloArtis',l:'Kilo artışı (kg)',t:'num'},{k:'kiloArtisZaman',l:'Kilo artışı süresi',t:'text'}]},
+  {row:[{k:'kiloAzalma',l:'Kilo azalması (kg)',t:'num'},{k:'kiloAzalmaZaman',l:'Kilo azalması süresi',t:'text'}]},
+  {k:'obezite',l:'Obezite (açıklayınız)',t:'area'},
+  {k:'beslenmeBozuklugu',l:'Beslenme bozukluğu (açıklayınız)',t:'area'},
+  {k:'oralAlim',l:'Oral alım',t:'radio',o:[{v:'Var'},{v:'Yok',x:'Neden?'}]},
+  {k:'_hNrs1',h:'NRS 2002 · Ön değerlendirme'},
+  {k:'nrsBki',l:'Beden kitle indeksi (BKİ) 20,5 kg/m² altında mı?',t:'radio',o:YN,hint:d=>{const b=bki(d);if(b==null)return '';const y=b<20.5?'Evet':'Hayır',a=d.nrsBki&&d.nrsBki.v;return (a&&a!==y?'Dikkat: ':'')+'Girdiğin boy ve kiloya göre BKİ '+fmt(b)+', yani yanıt “'+y+'” olmalı.'}},
+  {k:'nrsKilo',l:'Hasta son 3 ayda kilo kaybetti mi?',t:'radio',o:YN},
+  {k:'nrsAlim',l:'Geçen hafta gıda alımında azalma oldu mu?',t:'radio',o:YN},
+  {k:'nrsAgir',l:'Hasta ileri derecede hasta mı? (Örneğin majör cerrahi geçirdi mi? Yoğun bakımda mı?)',t:'radio',o:YN},
+  {k:'nrsOn',l:'Ön değerlendirme sonucu',t:'calc',c:d=>{const a=NRS_ON.map(k=>d[k]&&d[k].v);if(a.includes('Evet'))return 'En az bir yanıt “Evet”: esas değerlendirmeye geçilir.';if(a.every(v=>v==='Hayır'))return 'Tüm yanıtlar “Hayır”: hastaya her hafta yeniden ön değerlendirme yapılır. Büyük bir ameliyat planlanıyorsa önlem amaçlı beslenme planı uygulanır.';return 'Dört soruyu yanıtlayınca sonuç burada görünür.'}},
+  {k:'_hNrs2',h:'NRS 2002 · Esas değerlendirme',if:nrsYes},
+  {k:'nrsBeslenme',l:'Beslenme durumundaki bozulma',t:'radio',if:nrsYes,o:[
+   {v:'0 (yok)',d:'Normal beslenme durumu'},
+   {v:'1 (hafif)',d:'3 ayda >%5 kilo kaybı veya geçen haftaki besin alımı normal gereksinimlerin %50-75’inin altında'},
+   {v:'2 (orta)',d:'2 ay içinde kilo kaybı >%5 veya BKİ 18,5-20,5 + genel durum bozukluğu veya geçen haftaki besin alımı normal gereksinimlerin %25-50’si'},
+   {v:'3 (şiddetli)',d:'1 ay içinde kilo kaybı >%5 (3 ayda >%15) veya BKİ <18,5 + genel durum bozukluğu veya geçen haftaki besin alımı normal ihtiyacının %0-25’i'}]},
+  {k:'nrsSiddet',l:'Hastalık şiddeti',t:'radio',if:nrsYes,o:[
+   {v:'0 (yok)',d:'Normal besin gereksinimi'},
+   {v:'1 (hafif)',d:'Kalça fraktürü, özellikle akut komplikasyonları olan kronik hastalar: siroz, KOAH, kronik hemodiyaliz, diyabet, onkoloji'},
+   {v:'2 (orta)',d:'Majör abdominal cerrahi, inme, şiddetli pnömoni, hematolojik malignite'},
+   {v:'3 (şiddetli)',d:'Kafa travması, kemik iliği transplantasyonu, yoğun bakım hastaları (APACHE>10)'}]},
+  {k:'nrsToplam',l:'NRS 2002 toplam skoru',t:'calc',if:nrsYes,c:nrsText},
+  {k:'_hDiyet',h:'Diyet ve beslenme'},
+  {k:'hastaneDiyeti',l:'Hastanedeki diyeti',t:'text'},
+  {k:'ogunOrani',l:'Öğünlerini tüketme oranı (%)',t:'num'},
+  {k:'diyetUyum',l:'Diyetine uyum durumu',t:'area'},
+  {k:'yemeProblem',l:'Yeme problemleri / sindirim',t:'checks',o:[{v:'Yutma güçlüğü'},{v:'Kusma'},{v:'Bulantı'},{v:'Abdominal ağrı'},{v:'Antiasit kullanımı'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'takmaDis',l:'Takma diş',t:'radio',o:[{v:'Yok'},{v:'Var'}]},
+  {k:'takmaDisYer',l:'Takma diş yeri',t:'checks',o:[{v:'Üst'},{v:'Alt'}],if:d=>d.takmaDis&&d.takmaDis.v==='Var'},
+  {k:'oralMukoza',l:'Oral mukoza',t:'checks',o:[{v:'Tam'},{v:'Pembe'},{v:'Nemli'},{v:'Kuru'},{v:'Lezyon',x:'Açıklayınız'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'istah',l:'İştah',t:'radio',o:[{v:'Normal'},{v:'Artmış'},{v:'Azalmış'}]},
+  {k:'tatDuyusu',l:'Tat duyusu',t:'radio',o:[{v:'Normal'},{v:'Bozulmuş',x:'Açıklayınız'}]},
+  {k:'evdeKs',l:'Evde kan şekeri izlemi',t:'radio',o:YN},
+  {k:'_hTup',h:'Tüple ve parenteral beslenme'},
+  {k:'tupBeslenme',l:'Tüple beslenme: beslenme tipi / cc / saat',t:'text'},
+  {k:'reziduel',l:'Rezidüel (zaman / cc)',t:'text'},
+  {k:'ngDekomp',l:'NG dekompresyon (cc / gün)',t:'text'},
+  {k:'tupTipi',l:'Tüple beslenme tipi',t:'checks',o:[{v:'NG'},{v:'Gastrostomik / jejunostomik'},{v:'Enterik beslenme'}]},
+  {k:'tpnHiz',l:'Total parenteral beslenme: TPN hızı',t:'text'},
+  {k:'ivYol',l:'IV yol',t:'checks',o:[{v:'Periferal'},{v:'Santral yol'},{v:'Port'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'ivGorunum',l:'IV yolun görünümü',t:'text'},
+  {row:[{k:'ivTakilma',l:'Takılma zamanı',t:'date'},{k:'ivYeri',l:'Yeri',t:'text'}]}
+ ]},
+ {id:'sivi',t:'Sıvı dengesi, cilt ve yara · Braden',p:'Sayfa 3',f:[
+  {k:'_hIo',h:'Aldığı – çıkardığı sıvı'},
+  ...ioCol(1),...ioCol(2),
+  {k:'ioDeger',l:'Değerlendirme',t:'area'},
+  {k:'_hDren',h:'Drenler ve NG'},
+  {row:[{k:'dren1Yer',l:'1. dren: yer',t:'text'},{k:'dren1Renk',l:'Renk',t:'text'}]},
+  {k:'dren1Miktar',l:'1. dren: miktar',t:'text'},
+  {row:[{k:'dren2Yer',l:'2. dren: yer',t:'text'},{k:'dren2Renk',l:'Renk',t:'text'}]},
+  {k:'dren2Miktar',l:'2. dren: miktar',t:'text'},
+  {row:[{k:'ngYer',l:'NG: yer',t:'text'},{k:'ngRenk',l:'Renk',t:'text'}]},
+  {k:'ngMiktar',l:'NG: miktar',t:'text'},
+  {k:'_hCilt',h:'Tırnaklar ve cilt'},
+  {row:[{k:'tirnakRenk',l:'Tırnak: renk',t:'text'},{k:'tirnakSekil',l:'Şekil',t:'text'}]},
+  {row:[{k:'tirnakDurum',l:'Durum',t:'text'},{k:'tirnakDiger',l:'Diğer',t:'text'}]},
+  {k:'ciltRengi',l:'Genel cilt rengi / özellik',t:'text'},
+  {k:'cilt',l:'Cilt',t:'checks',o:[{v:'Ilık'},{v:'Soğuk'},{v:'Kuru'},{v:'Terli / soğuk ve nemli'},{v:'Tam'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'odem',l:'Ödem',t:'radio',o:[{v:'Var'},{v:'Yok'}]},
+  {k:'odemDerece',l:'Ödem derecesi',t:'radio',o:[{v:'1+'},{v:'2+'},{v:'3+'},{v:'4+'}],if:d=>d.odem&&d.odem.v==='Var'},
+  {k:'odemYer',l:'Ödem yeri',t:'text',if:d=>d.odem&&d.odem.v==='Var'},
+  {k:'turgor',l:'Deri turgoru',t:'radio',o:[{v:'Yumuşak / esnek'},{v:'Gecikmiş'},{v:'Normal'}]},
+  {k:'turgorYer',l:'Deri turgorunun değerlendirildiği yer',t:'text'},
+  {k:'_hYara',h:'Cerrahi yaranın değerlendirilmesi'},
+  {k:'yaraYer',l:'Cerrahi yara yeri değerlendirmesi',t:'area'},
+  {k:'yaraGorunum',l:'Yaranın görünümü (akıntı, kızarıklık vb.)',t:'area'},
+  {k:'yaraAsama',l:'Yara iyileşme aşaması / basamağı',t:'text'},
+  {k:'_hLez',h:'Cilt lezyonları, basınç yaraları ve invaziv girişim yerleri'},
+  ...[1,2,3,4,5,6].map(i=>({k:'lez'+i,l:i+'. yer ve tanımı',t:'text',ph:i===1?'Örn. Sol el sırtı, periferik kateter':''})),
+  {k:'_hBraden',h:'Braden skalası'},
+  ...BRADEN.map(([k,l,o])=>({k,l,t:'radio',o:o.map((v,i)=>({v:(i+1)+' · '+v}))})),
+  {k:'bToplam',l:'Braden toplam skoru',t:'calc',c:bradenText},
+  {k:'basinc',l:'Basınç yarası',t:'radio',o:[{v:'Var'},{v:'Yok'}]},
+  {k:'basincYer',l:'Basınç yarası yeri',t:'text',if:d=>d.basinc&&d.basinc.v==='Var'},
+  {k:'basincEvre',l:'Basınç yarası evresi',t:'radio',if:d=>d.basinc&&d.basinc.v==='Var',o:[
+   {v:'Evre I',d:'Bölge kızarık, cilt bozulmamış, koruyucu önlemlerle reversibledir.'},
+   {v:'Evre II',d:'Cilt bütünlüğü bozulmuş, yüzeyel ülserdir, eritem görüntüsünde olabilir.'},
+   {v:'Evre III',d:'Cilt altı, kasa yayılmayan ülserdir.'},
+   {v:'Evre IV',d:'Kas ya da kemikleri de tutan ülserdir.'}]},
+  ...taniBlok('sivi',['Risk / Sıvı volüm defisiti','Risk / Sıvı volüm fazlalığı','Risk / Sıvı volüm dengesizliği','Risk / Kusma','Elektrolit dengesizliği riski','Sıvı dengesini güçlendirmeye hazır olma','Beslenmeyi güçlendirmeye hazır olma','Beslenme: gereksinimden az','Risk / Beslenme: gereksinimden çok','Risk / Şişmanlık','Risk / Obezite','Zayıf yaşlı sendromu','Risk / Yutma güçlüğü','Risk / Oral mukoz membranlarda bozulma','Risk / Doku bütünlüğünde bozulma','Risk / Cilt bütünlüğünde bozulma','Basınç yarası','Risk / Perioperatif pozisyonda yaralanma','Risk / Cerrahi iyileşmede gecikme','Risk / Hipotermi','Hipertermi','Risk / Perioperatif hipotermi','Etkisiz termoregülasyon','Vücut sıcaklığı dengesizliği riski'])
+ ]},
+ {id:'bosaltim',t:'Boşaltım',p:'Sayfa 4',f:[
+  {k:'_hAbd',h:'Abdominal kadranda sınıflandırma'},
+  {row:[{k:'ostomi',l:'Ostomi',t:'radio',o:[{v:'Var'},{v:'Yok'}]},{k:'barsakSes',l:'Barsak sesleri',t:'radio',o:[{v:'Var'},{v:'Yok'}]}]},
+  {k:'ostomiTur',l:'Ostomi türü',t:'radio',o:[{v:'Kolostomi'},{v:'İleostomi'},{v:'Ürostomi'},{v:'Diğer',x:'Açıklayınız'}],if:d=>d.ostomi&&d.ostomi.v==='Var'},
+  {k:'ostomiTanim',l:'Ostomiyi tanımlayınız',t:'area',if:d=>d.ostomi&&d.ostomi.v==='Var'},
+  {k:'abdomen',l:'Abdomen',t:'checks',o:[{v:'Yumuşak'},{v:'Yarı yumuşak'},{v:'Gergin'},{v:'Sert'},{v:'Düz'},{v:'Hassas'}]},
+  {k:'_hBarsak',h:'Barsak eliminasyonu'},
+  {row:[{k:'barsakSiklik',l:'Normal barsak alışkanlığı: sıklığı',t:'text',ph:'Örn. günde 1'},{k:'sonBarsak',l:'En son barsak hareketi',t:'text',ph:'Örn. 17.12 sabah'}]},
+  {k:'barsakElim',l:'Barsak eliminasyonu',t:'checks',o:[{v:'Problem yok'},{v:'Diyare'},{v:'Konstipasyon',x:'Kaçıncı gün?'},{v:'Fekal inkontinans'}]},
+  {row:[{k:'gaitaRenk',l:'Gaita: renk',t:'text'},{k:'gaitaKivam',l:'Kıvam',t:'text'}]},
+  {k:'gaitaMiktar',l:'Gaita: miktar',t:'text'},
+  {k:'rektum',l:'Rektum',t:'checks',o:[{v:'Problem yok'},{v:'Döküntü'},{v:'Lezyon'},{v:'Hemoroid'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'_hIdrar',h:'Üriner eliminasyon'},
+  {k:'idrar',l:'İdrar',t:'checks',o:['Problem yok','Kanlı','Şeffaf / açık sarı','Bulanık','Tortulu','Sızıntı / damla damla','Glob','Ağrılı','Anüri','Poliüri','Oligüri','İdrar kaçırma','İdrarı tutuyor','Acil idrar','Sık sık'].map(v=>({v}))},
+  {k:'idrarArac',l:'Kateter / uygulama',t:'checks',o:[{v:'Foley kateter'},{v:'Suprapubik kateter'},{v:'Prezervatif sonda'},{v:'Mesane jimnastiği'}]},
+  {k:'diyaliz',l:'Diyaliz',t:'radio',o:[{v:'Yok'},{v:'Hemodiyaliz'},{v:'Periton diyalizi'}]},
+  {k:'diyalizYer',l:'Diyaliz giriş yerini tanımlayınız',t:'text',if:d=>d.diyaliz&&d.diyaliz.v&&d.diyaliz.v!=='Yok'},
+  ...taniBlok('bosaltim',['Risk / Konstipasyon','Risk / Diyare','Risk / Gaita inkontinansı','Risk / Kronik fonksiyonel konstipasyon','Konstipasyon algısı','Risk / Gastrointestinal motilitede bozulma','Üriner alanın yaralanma riski','İdrar inkontinansı','Risk / Üriner boşaltım yetmezliği','Risk / İdrar retansiyonu'])
+ ]},
+ {id:'aktivite',t:'Aktivite, yaşam bulguları · İTAKİ',p:'Sayfa 4–6',f:[
+  {k:'_hVsAna',h:'Yaşam bulguları'},
+  ...vsRow(1),...vsRow(2),...vsRow(3),
+  {k:'_hNabiz',h:'Periferik nabız gücü (0 yok · 1 zayıf · 2 orta · 3 güçlü · D Doppler)'},
+  ...NABIZ.map(([k,l])=>({row:[{k:'nb'+k+'Sag',l:l+' · sağ',t:'radio',o:GUC},{k:'nb'+k+'Sol',l:l+' · sol',t:'radio',o:GUC}]})),
+  {row:[{k:'apikalRitm',l:'Apikal ritm',t:'radio',o:[{v:'Düzenli'},{v:'Düzensiz'}]},{k:'kapillerDolum',l:'Kapiller dolum',t:'radio',o:[{v:'Normal'},{v:'Gecikmiş'}]}]},
+  {k:'_hSolunum',h:'Solunum'},
+  {k:'solunum',l:'Solunum',t:'checks',o:[{v:'Düzenli'},{v:'Güçlük yok'},{v:'Güçlükle'}]},
+  {k:'solDerinlik',l:'Solunum derinliği',t:'radio',o:[{v:'Yüzeyel'},{v:'Normal'},{v:'Derin'}]},
+  {k:'solZorluk',l:'Solunumda zorluk',t:'radio',o:[{v:'Hayır'},{v:'Evet'}]},
+  {k:'solZorlukNe',l:'Ne zaman?',t:'checks',o:[{v:'Dinlenmekle'},{v:'Çabayla'}],if:d=>isEvet(d,'solZorluk')},
+  {k:'solZorlukAcik',l:'Açıklama',t:'text',if:d=>isEvet(d,'solZorluk')},
+  {k:'oksuruk',l:'Öksürük',t:'radio',o:[{v:'Hayır'},{v:'Evet'}]},
+  {k:'balgam',l:'Balgam',t:'radio',o:[{v:'Balgamsız'},{v:'Balgamlı'}],if:d=>isEvet(d,'oksuruk')},
+  {row:[{k:'balgamRenk',l:'Balgam: renk',t:'text',if:d=>isEvet(d,'oksuruk')&&d.balgam&&d.balgam.v==='Balgamlı'},{k:'balgamYog',l:'Yoğunluk',t:'text',if:d=>isEvet(d,'oksuruk')&&d.balgam&&d.balgam.v==='Balgamlı'}]},
+  {k:'balgamMiktar',l:'Balgam: miktar',t:'text',if:d=>isEvet(d,'oksuruk')&&d.balgam&&d.balgam.v==='Balgamlı'},
+  {row:[{k:'triflowSeviye',l:'Triflow: ulaştığı seviye',t:'text'},{k:'triflowSiklik',l:'Kullanım sıklığı',t:'text'}]},
+  {k:'aspirasyon',l:'Aspirasyon',t:'radio',o:[{v:'Hayır'},{v:'Evet'}]},
+  {row:[{k:'aspSiklik',l:'Hangi sıklıkta',t:'text',if:d=>isEvet(d,'aspirasyon')},{k:'aspRenk',l:'Renk / miktar',t:'text',if:d=>isEvet(d,'aspirasyon')}]},
+  {k:'yapayHava',l:'Yapay hava yolu',t:'radio',o:[{v:'Hayır'},{v:'Evet'}]},
+  {row:[{k:'yapayTip',l:'Tipi',t:'text',if:d=>isEvet(d,'yapayHava')},{k:'yapayYer',l:'Yeri',t:'text',if:d=>isEvet(d,'yapayHava')}]},
+  {k:'gogusTupu',l:'Göğüs tüpü',t:'checks',o:[{v:'Yok'},{v:'Sağ'},{v:'Sol'}]},
+  {k:'gtDrenaj',l:'Göğüs tüpü: drenaj miktarı / rengi',t:'text',if:d=>d.gogusTupu&&(d.gogusTupu['Sağ']||d.gogusTupu['Sol'])},
+  {k:'gtAsp',l:'Göğüs tüpü: aspirasyon',t:'radio',o:[{v:'Hayır'},{v:'Evet'}],if:d=>d.gogusTupu&&(d.gogusTupu['Sağ']||d.gogusTupu['Sol'])},
+  {k:'oksijen',l:'Oksijen kullanımı',t:'radio',o:[{v:'Yok'},{v:'Var'}]},
+  {row:[{k:'o2Yol',l:'Uygulama yolu',t:'radio',o:[{v:'Nazal kanül'},{v:'Maske'}],if:d=>isVar(d,'oksijen')},{k:'o2Akis',l:'Akış (L/dk)',t:'num',rng:[0.5,15],if:d=>isVar(d,'oksijen')}]},
+  {k:'_hGya',h:'Günlük yaşam aktiviteleri / kendine bakabilme (0–4)'},
+  ...GYA.map(([k,l])=>({k,l,t:'radio',o:GYA_O})),
+  {k:'gyaYanit',l:'Günlük yaşam aktivitelerine yanıtı',t:'checks',o:[{v:'Zorluk yok'},{v:'Yorgunluk'},{v:'Dispne / solunumda zorluk'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'_hKas',h:'Kas-iskelet'},
+  {k:'yurume',l:'Yürüme',t:'radio',o:[{v:'Sürekli'},{v:'Sürekli değil / aralıklı'}]},
+  {k:'postur',l:'Postürü',t:'text'},
+  {row:[{k:'ustEsit',l:'Üst ekstremite kuvveti',t:'radio',o:[{v:'Eşit'},{v:'Eşit değil'}]},{k:'ustKuvvet',l:'Derecesi',t:'radio',o:[{v:'Kuvvetli'},{v:'Orta'},{v:'Zayıf'}]}]},
+  {k:'ustRom',l:'Üst ekstremite ROM',t:'radio',o:[{v:'Tam'},{v:'Sınırlı'}]},
+  {row:[{k:'altEsit',l:'Alt ekstremite kuvveti',t:'radio',o:[{v:'Eşit'},{v:'Eşit değil'}]},{k:'altKuvvet',l:'Derecesi',t:'radio',o:[{v:'Kuvvetli'},{v:'Orta'},{v:'Zayıf'}]}]},
+  {k:'altRom',l:'Alt ekstremite ROM',t:'radio',o:[{v:'Tam'},{v:'Sınırlı'}]},
+  {k:'yardimciArac',l:'Yardımcı araç kullanımı',t:'checks',o:[{v:'Kullanmıyor'},{v:'Yürüteç'},{v:'Baston'},{v:'Tekerlekli sandalye'},{v:'Koltuk değneği'}]},
+  {k:'fizikTedavi',l:'Fizik tedaviye katılım',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Tanımlayınız'}]},
+  {k:'dusmeOyku',l:'Düşme öyküsü',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  ...itakiCol(1),...itakiCol(2),
+  ...taniBlok('aktivite',['Risk / Aktivite intoleransı','Risk / Güçsüzlük','Risk / Fiziksel mobilitede bozulma','İhtiyaçlarını gidermede yetersizlik: banyo / hijyen','İhtiyaçlarını gidermede yetersizlik: giyinme','İhtiyaçlarını gidermede yetersizlik: beslenme','İhtiyaçlarını gidermede yetersizlik: tuvalet','Oturmada bozulma','Ayakta durmada bozulma','Tekerlekli sandalye ile hareketlilikte bozulma','Yatak içi hareketlilikte bozulma','Yürümede bozulma','Düşme riski','Spontan solunumda bozulma','Risk / Hava yolu açıklığında yetersizlik','Risk / Doku perfüzyonunda bozulma','Risk / Gaz değişiminde bozulma','Risk / Kardiyak outputta bozulma','Risk / Kardiyovasküler fonksiyonda bozulma','Risk / Cerrahi iyileşmede gecikme'])
+ ]},
+ {id:'uyku',t:'Uyku ve dinlenme',p:'Sayfa 6',f:[
+  {k:'_hUykuEv',h:'Evdeki uyku düzeni'},
+  {k:'uykuEv',l:'Evdeki uyku düzeni',t:'text',ph:'Örn. 23.00–07.00, öğlen kısa uyku'},
+  {row:[{k:'uykuEvGunduz',l:'Gündüz uykusu (saat)',t:'num',rng:[0,24]},{k:'uykuEvGece',l:'Gece uykusu (saat)',t:'num',rng:[0,24]}]},
+  {k:'_hUykuHs',h:'Hastanedeki uyku düzeni'},
+  {k:'uykuHs',l:'Hastanedeki uyku düzeni',t:'text'},
+  {row:[{k:'uykuHsGunduz',l:'Gündüz uykusu (saat)',t:'num',rng:[0,24]},{k:'uykuHsGece',l:'Gece uykusu (saat)',t:'num',rng:[0,24]}]},
+  {k:'uykuFark',l:'Ev ve hastane karşılaştırması',t:'calc',c:d=>{const a=N(d.uykuEvGece),b=N(d.uykuHsGece);if(a==null||b==null)return 'İki gece uykusu süresi girilince hesaplanır.';const f=Math.round((b-a)*10)/10;return f===0?'Gece uykusu süresi değişmemiş.':`Hastanede gece uykusu ${String(Math.abs(f)).replace('.',',')} saat ${f<0?'azalmış':'artmış'}.`}},
+  {k:'uykuDegisim',l:'Uyku düzeninde değişiklik oldu mu?',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Tanımlayınız'}]},
+  {k:'uykuZorluk',l:'Uyku zorluğu',t:'checks',o:[{v:'Yok'},{v:'Uykusuzluk'},{v:'Uyku apnesi'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'uykuDalma',l:'Uykuya dalmada yapılanlar',t:'text'},
+  ...taniBlok('uyku',['Risk / Uyku örüntüsünde bozulma','İnsomnia','Uykuyu güçlendirmeye hazır olma'])
+ ]},
+ {id:'cinsellik',t:'Cinsellik ve üreme',p:'Sayfa 6',f:[
+  {k:'cinsEtki',l:'Tedavi ve hastalığın cinselliğe etkisi',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  {k:'meme',l:'Meme',t:'radio',o:[{v:'Değişim yok'},{v:'Değişim var',x:'Açıklayınız'}]},
+  {k:'memeMuayene',l:'Düzenli meme muayenesi yapma durumu',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  {k:'ureme',l:'Üreme organları',t:'checks',o:[{v:'Problem yok'},{v:'Akıntı'},{v:'Lezyon'},{v:'Kanama'}]},
+  {k:'uremeAcik',l:'Üreme organları: açıklama',t:'text',if:d=>d.ureme&&(d.ureme['Akıntı']||d.ureme['Lezyon']||d.ureme['Kanama'])},
+  {k:'_hKontrol',h:'Yıllık / aylık kontrol'},
+  {row:[{k:'kontrolMeme',l:'Meme kontrolü',t:'radio',o:[{v:'Hayır'},{v:'Evet'}]},{k:'kontrolVajinal',l:'Vajinal muayene',t:'radio',o:[{v:'Hayır'},{v:'Evet'}],if:d=>!(d.cinsiyet&&d.cinsiyet.v==='Erkek')}]},
+  {k:'kontrolProstat',l:'Prostat / testis muayenesi',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}],if:d=>!(d.cinsiyet&&d.cinsiyet.v==='Kadın')},
+  ...taniBlok('cinsellik',['Risk / Seksüel disfonksiyon','Risk / Etkisiz seksüel kalıplar','Risk / Etkisiz sağlık yönetimi'])
+ ]},
+ {id:'zihinsel',t:'Zihinsel-algısal ve ağrı',p:'Sayfa 6–7',f:[
+  {k:'_hMental',h:'Mental durum'},
+  {k:'zBilinc',l:'Bilinç düzeyi',t:'radio',o:[{v:'Uyanık'},{v:'Letarjik'},{v:'Uyandırmak zor'},{v:'Koma'}]},
+  {row:[{k:'oryKisi',l:'Oryantasyon: kişi',t:'radio',o:[{v:'Var'},{v:'Yok'}]},{k:'oryYer',l:'Yer',t:'radio',o:[{v:'Var'},{v:'Yok'}]}]},
+  {k:'oryZaman',l:'Oryantasyon: zaman',t:'radio',o:[{v:'Var'},{v:'Yok'}]},
+  {k:'hafiza',l:'Hafıza / hatırlama',t:'checks',o:[{v:'Normal'},{v:'Yakın hafıza bozukluğu'},{v:'Uzak hafıza bozukluğu'}]},
+  {k:'dusunme',l:'Düşünme süreci',t:'radio',o:[{v:'Sorulara cevabı uygun'},{v:'Sorulara cevabı güvenilir değil'},{v:'Konfüze'}]},
+  {k:'direktif',l:'Direktifleri anlama yeteneği',t:'radio',o:[{v:'Var'},{v:'Yok',x:'Açıklayınız'}]},
+  {k:'sinirlilik',l:'Sınırlılıkları',t:'text'},
+  {k:'sinirlilikTur',l:'Sınırlılık tipi',t:'checks',o:[{v:'Yok'},{v:'Bilişsel',d:'Konfüzyon, oryantasyon bozukluğu, hafıza bozukluğu'},{v:'Duyusal',d:'Görme ya da işitme kaybı'},{v:'Fiziksel',d:'Hareket kısıtlılığı'},{v:'İletişim',d:'Dil engeli, konuşamama'},{v:'Tedaviye bağlı',d:'Sedasyon, anestezi etkisi'}]},
+  {k:'sinirlilikAcik',l:'Sınırlılık tipi: açıklama',t:'text'},
+  {k:'sinirlilikAlt',l:'Sınırlılığı için alternatifler',t:'checks',o:[{v:'Yatak alarmı'},{v:'Ziyaretçi sıklığı'},{v:'Yatak kenarlıkları'},{v:'Refakatçi'}]},
+  {k:'hastalikSozel',l:'Hastalık / tedavisini sözel ifadesi',t:'area'},
+  {k:'ogrenmeEngel',l:'Tanımlanmış öğrenme engelleri',t:'text'},
+  {k:'_hDuyu',h:'Pupil ve duyular'},
+  {row:[{k:'pupilSagMm',l:'Pupil sağ: büyüklük (mm)',t:'num',rng:[1,9]},{k:'pupilSagRx',l:'Reaksiyon',t:'radio',o:[{v:'Var'},{v:'Yok'}]}]},
+  {row:[{k:'pupilSolMm',l:'Pupil sol: büyüklük (mm)',t:'num',rng:[1,9]},{k:'pupilSolRx',l:'Reaksiyon',t:'radio',o:[{v:'Var'},{v:'Yok'}]}]},
+  {k:'pupilFark',l:'Pupil karşılaştırması',t:'calc',c:d=>{const a=N(d.pupilSagMm),b=N(d.pupilSolMm);if(a==null||b==null)return 'İki büyüklük girilince karşılaştırılır.';const f=Math.abs(a-b);return f>=1?`Anizokori: aradaki fark ${String(f).replace('.',',')} mm.`:'Pupiller eşit görünüyor (fark 1 mm’den az).'}},
+  {k:'gorme',l:'Görme',t:'radio',o:[{v:'Normal'},{v:'Gözlük',x:'Açıklayınız'},{v:'Lens',x:'Açıklayınız'}]},
+  {k:'duyma',l:'Duyma',t:'radio',o:[{v:'Normal'},{v:'Zayıf'}]},
+  {k:'duymaArac',l:'Yardımcı araç kullanımı (işitme)',t:'checks',o:[{v:'Kullanmıyor'},{v:'Sağ'},{v:'Sol'}]},
+  {k:'duymaAcik',l:'Duyma: açıklama',t:'text'},
+  {k:'periferDuyu',l:'Periferal duyu algısı',t:'checks',o:[{v:'Normal'},{v:'Sıcak / soğuk intoleransı'},{v:'Uyuşukluk / karıncalanma'}]},
+  {k:'periferAcik',l:'Periferal duyu: açıklama',t:'text'},
+  {k:'_hAgri',h:'Ağrı değerlendirmesi ve yönetimi'},
+  {k:'agriTur',l:'Ağrı',t:'radio',o:[{v:'Ağrı yok'},{v:'Akut ağrı'},{v:'Kronik ağrı'}]},
+  {k:'agriYer',l:'Ağrının yeri',t:'text',ph:'Örn. Sağ diz, insizyon hattı',if:agriVar},
+  ...agriCol(1),...agriCol(2),...agriCol(3),...agriCol(4),
+  {k:'agriSeyir',l:'Ağrı skoru seyri',t:'calc',c:agriSeyir,if:agriVar},
+  {k:'agriArttiran',l:'Arttıran faktörler',t:'text',if:agriVar},
+  {k:'agriAzaltan',l:'Azaltan faktörler',t:'text',if:agriVar},
+  ...taniBlok('zihinsel',['Korneal yaralanma riski','Risk / Akut konfüzyon','Risk / Kronik konfüzyon','Bilgiyi getirmeye hazır olma','Duygu kontrolünde dalgalanma','Etkisiz duygu kontrolü','Hafızada bozulma','Risk / Akut ağrı','Risk / Kronik ağrı','Konforda bozulma','Risk / Duyusal algılamada bozulma','Risk / Düşünce sürecinde – hatırlamada bozulma'])
+ ]},
+ {id:'roller',t:'Roller ve ilişkiler',p:'Sayfa 7',f:[
+  {k:'rolIs',l:'İşi / mesleği (1. bölümden)',t:'calc',c:d=>d.is&&String(d.is).trim()?String(d.is).trim():'1. bölümde “İşi” girilince buraya gelir.'},
+  {k:'rolIsEk',l:'Mesleğine ilişkin ek bilgi',t:'text'},
+  {k:'medeni',l:'Medeni durum',t:'radio',o:[{v:'Evli'},{v:'Bekâr'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'destek',l:'Destek sistemleri (aile, arkadaş, ekonomik, sosyal, kültürel, ruhsal)',t:'radio',o:[{v:'Yok'},{v:'Var',x:'Açıklayınız'}]},
+  {k:'rolDegisim',l:'Rol ve ilişkilerindeki değişim',t:'radio',o:[{v:'Yok'},{v:'Var',x:'Açıklayınız'}]},
+  {k:'kayip',l:'İfade edilen önemli kayıplar ya da yaşam stili değişiklikleri',t:'radio',o:[{v:'Yok'},{v:'Var',x:'Açıklayınız'}]},
+  {k:'emosyonel',l:'Emosyonel / davranışsal durum',t:'checks',o:[{v:'Sakin'},{v:'Mutlu'},{v:'Üzgün'},{v:'Depresif'},{v:'Ajite'},{v:'Kızgın'},{v:'Diğer',x:'Açıklayınız'}]},
+  ...taniBlok('roller',['Risk / Kederlenme','Risk / Yalnızlık','Risk / Etkisiz rol performansı','Risk / Sosyal etkileşimde bozulma','Risk / Sosyal izolasyon','Risk / Adaptasyon güçlüğü','Risk / Ümitsizlik','Risk / Güçsüzlük','Özgür karar vermede bozulma'])
+ ]},
+ {id:'benlik',t:'Kendini algılama',p:'Sayfa 8',f:[
+  {k:'endise',l:'Fiziksel sağlığınızla ilgili herhangi bir endişeniz / korkunuz var mı?',t:'area'},
+  {k:'duygular',l:'Şu anki sağlık probleminiz sizde ne tür duygular yaratıyor?',t:'checks',o:[{v:'Endişe'},{v:'Korku'},{v:'Öfke'},{v:'Huzursuzluk'},{v:'Yetersizlik'},{v:'Çaresizlik'},{v:'Diğer',x:'Açıklayınız'}]},
+  {k:'bedenDegisim',l:'Yapılan cerrahi uygulamanın bedeninde yarattığı değişim',t:'radio',o:[{v:'Yok'},{v:'Var',x:'Düşünceleri'}]},
+  {k:'gorunus',l:'Bireyin genel görünüşü',t:'area'},
+  {k:'iletisim',l:'İletişim şekli (sözel / sözsüz iletişimde rahatlık, atılganlık, çekingenlik)',t:'area'},
+  ...taniBlok('benlik',['Risk / Adaptasyonda bozulma','Risk / Ümitsizlik','Risk / Güçsüzlük','Risk / Kederlenme'])
+ ]},
+ {id:'stres',t:'Stresle baş etme',p:'Sayfa 8',f:[
+  {k:'alisma',l:'Stres / hastalığa alıştığını gösteren tutum ve davranışlar',t:'area'},
+  {k:'alisamama',l:'Alışamadığını gösteren tutum ve davranışlar',t:'area'},
+  {k:'basetmeIlac',l:'Baş etmek için evde ilaç / alkol kullanımı',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  {k:'alternatifBasetme',l:'Alternatif baş etme yöntemlerini kullanma',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  ...taniBlok('stres',['Risk / Adaptasyonda bozulma','Risk / Etkisiz baş etme','Risk / Etkisiz inkâr','Duygu durumunu düzenlemede bozulma','Emosyonel durumda değişim','Korku','Ölüm anksiyetesi','Baş etmeyi güçlendirmeye hazır olma','Güçsüzlük riski'])
+ ]},
+ {id:'degerler',t:'Değerler ve inançlar',p:'Sayfa 8',f:[
+  {k:'enDegerli',l:'Yaşamındaki en değerli şeyin sözel olarak ifade edilmesi',t:'area'},
+  {k:'diniUygulama',l:'Hastanedeyken yapmak istediği özel bir dini uygulama var mı?',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  {k:'diniEngel',l:'Dini uygulamaları yapma isteğini engelleyen durumlar var mı?',t:'radio',o:[{v:'Hayır'},{v:'Evet',x:'Açıklayınız'}]},
+  {k:'diniDestek',l:'Hastanedeyken dini destek isteği',t:'checks',o:[{v:'İstemiyor'},{v:'İmam ziyareti'},{v:'Dua'},{v:'Diğer',x:'Açıklayınız'}]},
+  ...taniBlok('degerler',['Risk / Spiritüel sıkıntı (manevi sıkıntı)','Spiritüel iyiliği güçlendirmeye hazır olma','Bağımsız karar vermede güçlendirmeye hazır olma','Risk / Bağımsız karar vermede bozulma','Risk / Dini inançta bozulma'])
+ ]},
+ {id:'taburculuk',t:'Taburculuk eğitimi',p:'Sayfa 9',f:[
+  {k:'_hTab',h:'Devam eden bakım gereksinimlerine yönelik taburculuk eğitimi'},
+  {k:'taburcuGereksinim',l:'Taburculuk eğitim gereksinimi',t:'radio',o:[{v:'Var'},{v:'Yok'}]},
+  {k:'taburcuVarAcik',l:'Varsa açıklayınız',t:'area',if:d=>d.taburcuGereksinim&&d.taburcuGereksinim.v==='Var'},
+  {k:'taburcuYokAcik',l:'Yoksa açıklayınız',t:'area',if:d=>d.taburcuGereksinim&&d.taburcuGereksinim.v==='Yok'}
+ ]},
+ {id:'ilaclar',t:'İlaçlar ve parenteral sıvılar',p:'Sayfa 10',f:[
+  {k:'_hIlac',h:'Kullanılan ilaçlar'},
+  {k:'ilacSay',l:'İlaç listesi',t:'calc',c:slotSay('il',15)},
+  ...slotlar('il',15,'İlaç',i=>[
+   {row:[{k:'il'+i+'Ad',l:'Jenerik adı',t:'text'},{k:'il'+i+'Doz',l:'Doz / sıklık / IV hızı',t:'text'}]},
+   {k:'il'+i+'Sinif',l:'İlaç sınıflaması / majör etkisi',t:'area'},
+   {k:'il'+i+'Yan',l:'Majör yan etkileri',t:'area'},
+   {k:'il'+i+'Gir',l:'Hemşirelik girişimleri',t:'area'}]),
+  {k:'_hSivi',h:'Kullanılan parenteral sıvılar'},
+  {k:'siviSay',l:'Sıvı listesi',t:'calc',c:slotSay('ps',8)},
+  ...slotlar('ps',8,'Sıvı',i=>[
+   {row:[{k:'ps'+i+'Ad',l:'Jenerik adı',t:'text'},{k:'ps'+i+'Hiz',l:'IV hızı',t:'text'}]},
+   {k:'ps'+i+'Sinif',l:'IV sıvı sınıflaması / majör etkisi',t:'area'},
+   {k:'ps'+i+'Yan',l:'Majör yan etkileri',t:'area'},
+   {k:'ps'+i+'Gir',l:'Hemşirelik girişimleri',t:'area'}])
+ ]},
+ {id:'hastalik',t:'Hastalık bilgisi',p:'Sayfa 11',f:[
+  {k:'tibbiTani',l:'Hastanın tıbbi tanısı',t:'text'},
+  ...HAST_KONU.flatMap(([k,h,a,b])=>[{k:'_hHs'+k,h},{k:'hsGenel'+k,l:a,t:'area'},{k:'hsHasta'+k,l:b,t:'area'}]),
+  {k:'_hHsKay',h:'Kaynaklar'},
+  {k:'hsKaynak',l:'Kullanılan kaynak / kaynaklar',t:'area'}
+ ]},
+ {id:'tanisal',t:'Tanısal testler',p:'Sayfa 12',f:[
+  {k:'_hTt',h:'Tanısal testler / işlemler (tarih, saat ve bulgular)'},
+  ...TANISAL.flatMap(([k,l])=>{const y=d=>d['tt'+k]&&d['tt'+k].v==='Yapıldı';return [
+   {k:'tt'+k,l,t:'radio',o:[{v:'Yapılmadı'},{v:'Yapıldı'}]},
+   {row:[{k:'tt'+k+'Tarih',l:l+' · tarih',t:'date',if:y},{k:'tt'+k+'Saat',l:l+' · saat',t:'time',if:y}]},
+   {k:'tt'+k+'Bulgu',l:l+' · bulgular / sonuç',t:'area',if:y}]}),
+  {k:'ttDigerAd',l:'Diğer test / işlem (adı)',t:'text'},
+  {row:[{k:'ttDigerTarih',l:'Diğer · tarih',t:'date',if:d=>!!(d.ttDigerAd&&d.ttDigerAd.trim())},{k:'ttDigerSaat',l:'Diğer · saat',t:'time',if:d=>!!(d.ttDigerAd&&d.ttDigerAd.trim())}]},
+  {k:'ttDigerBulgu',l:'Diğer · bulgular / sonuç',t:'area',if:d=>!!(d.ttDigerAd&&d.ttDigerAd.trim())}
+ ]},
+ {id:'lab',t:'Laboratuvar',p:'Sayfa 13–14',f:[
+  {k:'_hLbT',h:'Tetkik tarihleri'},
+  {row:[{k:'labT1',l:'1. tarih',t:'date'},{k:'labT2',l:'2. tarih',t:'date'},{k:'labT3',l:'3. tarih',t:'date'}]},
+  {k:'labNot',l:'Referans aralıkları',t:'calc',c:()=>'* Akdeniz Üniversitesi Hastanesi referansı, ** genel literatür (kitlere göre değişebilir). Bir değer girince altında açıklama alanı açılır: testin bu hasta için neden istendiği ve anormal bulguların hastanın durumuyla ilişkisi.'},
+  {k:'_hLbHemogr',h:'Hemogram'},
+  ...labTest('Rbc','Eritrosit (RBC)','4–6 milyon/mm³ *',4,6),
+  ...labTest('Hgb','Hemoglobin (HGB)','kadın 12–16, erkek 13,5–17,5 g/dL *',12,16),
+  ...labTest('Hct','Hematokrit (HCT)','%35–52 *',35,52),
+  ...labTest('Plt','Trombosit (PLT)','150–450 bin/mm³ *',150,450),
+  ...labTest('Wbc','Lökosit (WBC)','3,91–8,77 bin/mm³ *',3.91,8.77),
+  ...labTest('Neu','Nötrofil','%43–65 *',43,65),
+  ...labTest('Eos','Eozinofil','%0,9–2,9 *',0.9,2.9),
+  ...labTest('Bas','Bazofil','%0,2–1 *',0.2,1),
+  ...labTest('Lym','Lenfosit','1,3–3,5 bin/mm³ *',1.3,3.5),
+  ...labTest('Mon','Monosit','0,3–0,8 bin/mm³ *',0.3,0.8),
+  {k:'_hLbElektr',h:'Elektrolitler'},
+  ...labTest('Na','Na⁺','136–145 mEq/L *',136,145),
+  ...labTest('K','K⁺','3,5–5,1 mEq/L *',3.5,5.1),
+  ...labTest('Cl','Cl⁻','98–107 mEq/L *',98,107),
+  ...labTest('Ca','Ca','8,7–10,4 mg/dL *',8.7,10.4),
+  ...labTest('P','P','2,4–5,1 mg/dL *',2.4,5.1),
+  ...labTest('Mg','Mg','1,3–2,7 mg/dL *',1.3,2.7),
+  {k:'_hLbKanşek',h:'Kan şekeri'},
+  ...labTest('Ksa','Açlık kan şekeri','74–106 mg/dL *',74,106),
+  ...labTest('Kst','Tokluk kan şekeri','100–140 mg/dL **',100,140),
+  ...labTest('Hba1c','HbA1c','%4–6 **',4,6),
+  {k:'_hLbBöbrek',h:'Böbrek fonksiyonları'},
+  ...labTest('Bun','BUN','9–23 mg/dL *',9,23),
+  ...labTest('Kre','Kreatinin','0,7–1,3 mg/dL *',0.7,1.3),
+  ...labTest('Urik','Ürik asit','3,1–7,8 mg/dL *',3.1,7.8),
+  {k:'_hLbLipidp',h:'Lipid profili'},
+  ...labTest('Tk','Total kolesterol','0–200 mg/dL *',null,200),
+  ...labTest('Hdl','HDL','40–60 mg/dL *',40,null),
+  ...labTest('Vldl','VLDL','aralık verilmemiş',null,null),
+  ...labTest('Ldl','LDL','60–130 mg/dL **',null,130),
+  ...labTest('Tg','Trigliserid','40–200 mg/dL **',40,200),
+  {k:'_hLbKardiy',h:'Kardiyak belirteçler'},
+  ...labTest('Trop','Troponin','<0,014 ng/mL **',null,0.014),
+  ...labTest('Cpk','CPK','39–308 U/L **',39,308),
+  ...labTest('Ckmb','CK-MB','0–4,94 ng/mL **',null,4.94),
+  ...labTest('Ldh','LDH','120–246 U/L *',120,246),
+  {k:'_hLbKaraci',h:'Karaciğer ve pankreas'},
+  ...labTest('Ast','SGOT / AST','0–34 U/L *',null,34),
+  ...labTest('Alt','SGPT / ALT','10–49 U/L *',10,49),
+  ...labTest('Amon','Amonyak','11–60 µmol/L **',11,60),
+  ...labTest('Alp','Alkalen fosfataz','46–116 U/L',46,116),
+  ...labTest('Amil','Amilaz','25–125 U/L **',25,125),
+  ...labTest('Lip','Lipaz','10–53 U/L *',10,53),
+  ...labTest('Tp','Total protein','5,7–8,2 g/dL *',5.7,8.2),
+  ...labTest('Alb','Albümin','3,2–4,8 g/dL *',3.2,4.8),
+  ...labTest('Tbil','Total bilirubin','0,3–1,2 mg/dL *',0.3,1.2),
+  ...labTest('Dbil','Direkt bilirubin','0–0,3 mg/dL *',null,0.3),
+  {k:'_hLbPıhtıl',h:'Pıhtılaşma'},
+  ...labTest('Pt','PT','10,4–14 sn *',10.4,14),
+  ...labTest('Aptt','aPTT','25–40 sn **',25,40),
+  ...labTest('Inr','INR','1–1,2 (antikoagülan: 2–3) *',1,1.2),
+  {k:'_hLbKanila',h:'Kan ilaç düzeyi'},
+  ...labTest('Ilacd','Kan ilaç düzeyi (ilaç adı ve değer)','',null,null),
+  {k:'_hLbArteri',h:'Arteriyel kan gazları'},
+  ...labTest('Ph','pH','7,35–7,45 *',7.35,7.45),
+  ...labTest('Pao2','PaO₂','90–100 mmHg *',90,100),
+  ...labTest('Paco2','PaCO₂','35–45 mmHg *',35,45),
+  ...labTest('Sao2','O₂ satürasyonu','%95–100 *',95,100),
+  ...labTest('Hco3','HCO₃','22–26 mEq/L *',22,26),
+  {k:'_hLbİdrar',h:'İdrar'},
+  ...labTest('Idns','Dansite','1,001–1,035 *',1.001,1.035),
+  ...labTest('Iph','pH','4,5–7,5 *',4.5,7.5),
+  ...labTest('Ilok','Lökosit','1–2 *',null,2),
+  ...labTest('Ieri','Eritrosit','0–1 *',null,1),
+  ...labTest('Kult','Kültür / antibiyogram','',null,null),
+  {k:'_hLbEnflam',h:'Enflamasyon'},
+  ...labTest('Crp','CRP','0–0,5 mg/dL *',null,0.5),
+  ...labTest('Sed','Sedimentasyon','0–20 mm/saat *',null,20),
+  {k:'_hLbDig',h:'Diğer'},
+  {k:'lbDiger1Ad',l:'Diğer test 1: adı ve normal değeri',t:'text'},{k:'lbDiger1',l:'Diğer test 1',t:'lab',if:d=>!!(d.lbDiger1Ad&&d.lbDiger1Ad.trim())},{k:'lbDiger1Ac',l:'Diğer test 1 · neden istendi / anormal bulguların ilişkisi',t:'area',if:d=>labVar(d,'lbDiger1')},
+  {k:'lbDiger2Ad',l:'Diğer test 2: adı ve normal değeri',t:'text',if:d=>!!(d.lbDiger1Ad&&d.lbDiger1Ad.trim())},{k:'lbDiger2',l:'Diğer test 2',t:'lab',if:d=>!!(d.lbDiger2Ad&&d.lbDiger2Ad.trim())},{k:'lbDiger2Ac',l:'Diğer test 2 · neden istendi / anormal bulguların ilişkisi',t:'area',if:d=>labVar(d,'lbDiger2')},
+  {k:'lbDiger3Ad',l:'Diğer test 3: adı ve normal değeri',t:'text',if:d=>!!(d.lbDiger2Ad&&d.lbDiger2Ad.trim())},{k:'lbDiger3',l:'Diğer test 3',t:'lab',if:d=>!!(d.lbDiger3Ad&&d.lbDiger3Ad.trim())},{k:'lbDiger3Ac',l:'Diğer test 3 · neden istendi / anormal bulguların ilişkisi',t:'area',if:d=>labVar(d,'lbDiger3')}
+ ]},
+ {id:'gunluk',t:'Günlük veri toplama',p:'Sayfa 15',f:[
+  {k:'gunHasta',l:'Hastanın adı soyadı (1. bölümden)',t:'calc',c:d=>d.hastaAd&&String(d.hastaAd).trim()?String(d.hastaAd).trim():'1. bölümde girilince buraya gelir.'},
+  {k:'gunSay',l:'Günler',t:'calc',c:d=>{let c=0;for(let i=1;i<=10;i++)if(d['gv'+i+'Tarih'])c++;return c?c+' gün girildi.'+(c===10?' Alan doldu.':''):'Henüz gün yok. Tarihi girdiğinde bir sonraki gün açılır.'}},
+  ...slotlar('gv',10,'Gün',i=>[
+   {row:[{k:'gv'+i+'Tarih',l:'Tarih',t:'date'},{k:'gv'+i+'Kaynak',l:'Veri kaynağı',t:'text',ph:'Hasta, dosya, hemşire…'}]},
+   ...GUN_ALAN.map(([k,l])=>({k:'gv'+i+k,l,t:'area'}))],'Tarih')
+ ]},
+ {id:'siviizlem',t:'Sıvı izlem',p:'Sayfa 16',f:[
+  {k:'siHasta',l:'Hastanın adı soyadı (1. bölümden)',t:'calc',c:d=>d.hastaAd&&String(d.hastaAd).trim()?String(d.hastaAd).trim():'1. bölümde girilince buraya gelir.'},
+  {row:[{k:'siTarih',l:'Tarih',t:'date'},{k:'siKlinik',l:'Kliniği',t:'text'}]},
+  {k:'siSet',l:'İnfüzyon seti (hesaplama için)',t:'radio',o:[{v:'20 damla/ml (standart)'},{v:'60 damla/ml (mikro)'}]},
+  ...siviCol(1),...siviCol(2)
+ ]},
+ {id:'guvenli',t:'Güvenli cerrahi kontrol listesi',p:'Sayfa 17',f:[
+  {k:'gcHasta',l:'Hastanın adı soyadı (1. bölümden)',t:'calc',c:d=>d.hastaAd&&String(d.hastaAd).trim()?String(d.hastaAd).trim():'1. bölümde girilince buraya gelir.'},
+  {k:'gcAmeliyat',l:'Ameliyat (1. bölümden)',t:'calc',c:d=>d.ameliyatAdi&&String(d.ameliyatAdi).trim()?String(d.ameliyatAdi).trim():'1. bölümde girilince buraya gelir.'},
+  {k:'gcBolge',l:'Ameliyat bölgesi',t:'text'},
+  {k:'gcTarih',l:'Ameliyat tarihi (1. bölümden)',t:'calc',c:d=>d.ameliyatTarihi?trDate(d.ameliyatTarihi):'1. bölümde girilince buraya gelir.'},
+  {k:'gcNot',l:'Not',t:'calc',c:()=>'Her bölüm, ilgili sorumlular tarafından sesli olarak kontrol edilerek işaretlenmelidir.'},
+  {k:'_hGc1',h:'I. Klinikten ayrılmadan önce'},
+  {k:'gc1',l:'1. Hastanın aşağıdakileri doğrulandı',t:'checks',o:[{v:'Kimlik bilgileri'},{v:'Ameliyatı'},{v:'Ameliyat bölgesi'}]},
+  {k:'gc2',l:'2. Hastanın rızası kontrol edildi mi?',t:'radio',o:E},
+  {k:'gc3',l:'3. Hasta aç mı?',t:'radio',o:EH},
+  {k:'gc4',l:'4. Ameliyat bölgesi tıraşı yapıldı mı?',t:'radio',o:EH},
+  {k:'gc5',l:'5. Hastada makyaj / oje, protez, değerli eşya var mı?',t:'radio',o:[{v:'Evet',x:'Açıklayınız'},{v:'Hayır'}]},
+  {k:'gc6',l:'6. Hastanın kıyafetleri tümüyle çıkarılıp ameliyat önlüğü ve bonesi giydirildi mi?',t:'radio',o:EH},
+  {k:'gc7',l:'7. Ameliyat öncesi gerekli özel işlem var mı?',t:'checks',o:[{v:'Lavman'},{v:'Mesane kateterizasyonu'},{v:'Varis çorabı'},{v:'Özel tedavi protokolü'},{v:'Diğer',x:'Açıklayınız'},{v:'Hayır'}]},
+  {k:'gc8',l:'8. Ameliyat için gerekli olacak özel malzeme, implant, kan veya kan ürünü hazırlığı teyit edildi mi?',t:'radio',o:[{v:'Evet'},{v:'Hayır'}]},
+  {k:'gc9',l:'9. Hastanın gerekli laboratuvar ve radyoloji tetkikleri mevcut mu?',t:'radio',o:E},
+  {k:'gcSor1',l:'I. bölüm liste sorumlusu (ad soyad)',t:'text'},
+  {k:'_hGc2',h:'II. Anestezi verilmeden önce'},
+  {k:'gc10',l:'10. Hastanın kendisinden aşağıdakiler doğrulandı',t:'checks',o:[{v:'Kimlik bilgileri'},{v:'Ameliyatı'},{v:'Ameliyat bölgesi'},{v:'Hastanın ameliyat ile ilgili rızası'}]},
+  {k:'gc11',l:'11. Ameliyat bölgesinde işaretleme var mı?',t:'radio',o:[{v:'Var'},{v:'İşaretleme uygulanamaz'}]},
+  {k:'gc12',l:'12. Anestezi güvenlik kontrol listesi tamamlandı mı?',t:'radio',o:E},
+  {k:'gc13',l:'13. Pulse oksimetre hasta üzerinde ve çalışıyor mu?',t:'radio',o:E},
+  {k:'_hGc2r',h:'Hastanın risk değerlendirmesi'},
+  {k:'gc14',l:'14. Hastanın bilinen bir alerjisi var mı?',t:'radio',o:[{v:'Yok'},{v:'Var',x:'Açıklayınız'}]},
+  {k:'gc15',l:'15. Gerekli görüntüleme cihazları var mı?',t:'radio',o:[{v:'Yok'},{v:'Var'}]},
+  {k:'gc16',l:'16. Hastada 500 ml ya da daha fazla kan kaybı riski var mı?',t:'radio',o:[{v:'Yok'},{v:'Var; uygun damar yolu erişimi ve sıvı planlandı'}]},
+  {k:'gcSor2',l:'II. bölüm liste sorumlusu (ad soyad)',t:'text'},
+  {k:'_hGc3',h:'III. Ameliyat kesisinden önce'},
+  {k:'gc17',l:'17. Ekipteki kişiler kendilerini ad, soyad ve görevleri ile tanıttı mı?',t:'radio',o:E},
+  {k:'gc18',l:'18. Ekipten bir kişi sesli olarak hastanın kimliğini, yapılan ameliyatı, ameliyat bölgesini teyit etti mi?',t:'radio',o:E},
+  {k:'gc19',l:'19. Kritik olaylar gözden geçirildi mi?',t:'checks',o:[{v:'Tahmini ameliyat süresi'},{v:'Beklenen kan kaybı'},{v:'Ameliyat sırasında gerçekleşebilecek beklenmedik olaylar'},{v:'Olası anestezi riskleri'},{v:'Hastanın pozisyonu'}]},
+  {k:'gc20',l:'20. Profilaktik antibiyotik sorgulandı mı?',t:'radio',o:[{v:'Kesiden önceki son 60 dakika içinde uygulandı'},{v:'Kullanılmaz'}]},
+  {k:'gc21',l:'21. Kullanılacak malzemeler hazır mı?',t:'radio',o:EHd},
+  {k:'gc22',l:'22. Malzemelerin sterilizasyonu uygun mu?',t:'radio',o:EHd},
+  {k:'gc23',l:'23. Kan şekeri kontrolü gerekli mi?',t:'radio',o:EHd},
+  {k:'gc24',l:'24. Antikoagülan kullanımı var mı?',t:'radio',o:EHd},
+  {k:'gc25',l:'25. Derin ven trombozu profilaksisi gerekli mi?',t:'radio',o:EHd},
+  {k:'gcSor3',l:'III. bölüm liste sorumlusu (ad soyad)',t:'text'},
+  {k:'_hGc4',h:'IV. Ameliyattan çıkmadan önce'},
+  {k:'gc26',l:'26. Gerçekleştirilen ameliyat için sözlü olarak teyit edildi',t:'checks',o:[{v:'Hasta'},{v:'Yapılan ameliyat'},{v:'Ameliyat bölgesi'}]},
+  {k:'gc27',l:'27. Alet, spanç / kompres ve iğne sayımları yapıldı mı?',t:'radio',o:[{v:'Evet / tam'},{v:'Hayır'}]},
+  {k:'gc28',l:'28. Hastadan alınan numune etiketinde',t:'checks',o:[{v:'Hastanın adı doğru yazılı'},{v:'Numunenin alındığı bölge yazılı'}]},
+  {k:'gc29',l:'29. Ameliyat sonrası kritik gereksinimler gözden geçirildi mi?',t:'checks',o:[{v:'Anestezistin önerileri',x:'Öneriler'},{v:'Cerrahın önerileri',x:'Öneriler'}]},
+  {k:'gc30',l:'30. Hastanın ameliyat sonrası gideceği bölüm teyit edildi mi?',t:'radio',o:E},
+  {k:'gcSor4',l:'IV. bölüm liste sorumlusu (ad soyad)',t:'text'}
+ ]},
+ {id:'bakim',t:'Hasta bakım süreci',p:'Sayfa 18',f:[
+  {k:'bkHasta',l:'Hastanın adı soyadı (1. bölümden)',t:'calc',c:d=>d.hastaAd&&String(d.hastaAd).trim()?String(d.hastaAd).trim():'1. bölümde girilince buraya gelir.'},
+  {k:'bkOgrenci',l:'Öğrencinin adı soyadı (1. bölümden)',t:'calc',c:d=>d.ogrenciAd&&String(d.ogrenciAd).trim()?String(d.ogrenciAd).trim():'1. bölümde girilince buraya gelir.'},
+  {k:'bkSay',l:'Problemler',t:'calc',c:d=>{let c=0;for(let i=1;i<=BK_N;i++)if(dolu(d['bk'+i+'Tani']))c++;return c?c+' problem girildi.'+(c===BK_N?' Alan doldu.':''):'Henüz problem yok. Tanıyı yazdığında bir sonraki problem açılır.'}},
+  ...slotlar('bk',BK_N,'Problem',i=>{const p='bk'+i;const r=[
+   {row:[{k:p+'Tarih',l:'Tarih',t:'date'},{k:p+'Tur',l:'Tür',t:'radio',o:[{v:'G'},{v:'P'},{v:'O'},{v:'PK'}]}]},
+   {k:p+'Tani',l:'Hemşirelik tanısı / kolaboratif problem',t:'area'},
+   {k:p+'Eti',l:'Etiyolojik faktörler',t:'area'},
+   {k:p+'Tanim',l:'Tanımlayıcı kriterler',t:'area'},
+   {k:p+'Amac',l:'Amaç',t:'area'},
+   {k:p+'Sonuc',l:'Sonuç kriterleri',t:'area'},
+   {k:p+'Gir',l:'Müdahaleler / girişimler',t:'area'},
+   {k:'_h'+p+'G',h:'Problem '+i+' · uygulama ve değerlendirme (günlük)'}];
+   for(let j=1;j<=BK_G;j++){const q=p+'g'+j;const ic=j===1?null:d=>dolu(d[p+'g'+(j-1)+'Tarih']),pi=j===1?null:d=>dolu(d[q+'Tarih']);const e=x=>Object.assign(x,ic?{if:ic}:{},pi?{pif:pi}:{});
+    r.push(e({k:q+'Tarih',l:j+'. gün · tarih',t:'date'}),e({k:q+'Uyg',l:j+'. gün · uygulama',t:'area'}),e({k:q+'Deg',l:j+'. gün · değerlendirme',t:'area'}))}
+   return r},'Tani')
+ ]}
+];
+const KEY='vtf.v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={recs:[]},view={cur:null,sec:0},canSave=true;
+
+/* Laboratuvar: PDF'te boş grup başlıklarını ve not satırını gizle */
+(()=>{const S=SECTIONS.find(x=>x.id==='lab');let h=null,ks=[];const bit=()=>{if(h){const k=ks.slice();h.pif=d=>k.some(K=>labVar(d,K))}};
+  flat(S.f).forEach(x=>{if(x.h&&x.k!=='_hLbT'){bit();h=x;ks=[]}else if(x.t==='lab')ks.push(x.k)});bit();
+  flat(S.f).forEach(x=>{if(x.k==='labNot')x.pif=()=>false;const m=/^lbDiger(\d)Ad$/.exec(x.k);if(m)x.pif=d=>!!(d[x.k]&&d[x.k].trim())})})();
+function load(d){
+  try{const s=localStorage.getItem(KEY);if(s)store=JSON.parse(s)}catch(e){canSave=false}
+  if((!store.recs||!store.recs.length)&&d&&d.store)store=d.store;
+  if(!store.recs)store={recs:[]};
+  if(d&&d.view)view=d.view;
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(store));canSave=true}catch(e){canSave=false}
+  const s=$('saved');if(s)s.textContent=canSave?'Bu cihaza kaydedildi':'';
+}
+const rec=()=>store.recs.find(r=>r.id===view.cur);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const trDate=s=>s?s.split('-').reverse().join('.'):'';
+function flat(f){return f.flatMap(x=>x.row||[x])}
+
+/* ---------- Görünümler ---------- */
+function home(){
+  view.cur=null;$('bar').hidden=true;
+  $('hdr').innerHTML='<div style="flex:1"><h1>Veri toplama formu</h1><p>Cerrahi Hastalıkları Hemşireliği · HMF 202</p></div>';
+  const recs=[...store.recs].sort((a,b)=>b.upd-a.upd);
+  $('app').innerHTML=`
+   <p class="note">${canSave?'Formlar yalnızca bu cihazda saklanır, internete gönderilmez. Bitirince PDF alıp teslim edersin.':'Bu tarayıcı kayıt yapmaya izin vermiyor. Formu doldurduğun oturumda PDF almayı unutma.'}</p>
+   <button class="btn pri" id="new" type="button">Yeni form başlat</button>
+   <div class="list">${recs.length?recs.map(r=>`<div class="rec"><div class="grow"><b>${esc(r.d.hastaAd||'Adsız hasta')}</b><span>${esc(r.d.tibbiTani||'Tanı girilmedi')} · ${esc(new Date(r.upd).toLocaleDateString('tr-TR'))}</span></div><button class="btn" data-open="${esc(r.id)}" type="button">Aç</button></div>`).join(''):'<div class="empty">Henüz form yok. “Yeni form başlat” ile ilk hastanı ekle.</div>'}</div>`;
+  $('new').onclick=()=>{const r={id:'r'+Date.now().toString(36),cr:Date.now(),upd:Date.now(),d:{}};store.recs.push(r);persist();openRec(r.id,0)};
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRec(b.dataset.open,0));
+}
+function openRec(id,sec){
+  view.cur=id;view.sec=sec;const r=rec();if(!r)return home();
+  $('hdr').innerHTML='<button id="back" type="button">‹ Formlar</button><div style="flex:1;text-align:right"><h1 style="font-size:16px">'+esc(r.d.hastaAd||'Adsız hasta')+'</h1><p>'+esc(SECTIONS[sec].p)+'</p></div>';
+  $('back').onclick=home;$('bar').hidden=false;
+  const S=SECTIONS[sec];
+  let h=`<div class="chips" id="chips">${SECTIONS.map((s,i)=>`<button type="button" class="chip${i===sec?' on':''}${s.f?'':' soon'}" data-s="${i}">${i+1}. ${esc(s.t)}</button>`).join('')}</div>
+   <h2>${esc(S.t)}</h2><p class="sub">Formdaki ${esc(S.p.toLowerCase())}</p>`;
+  if(!S.f)h+='<div class="soonbox">Bu bölüm sıradaki adımlarda eklenecek.</div>';
+  else h+=S.f.map(x=>x.row?`<div class="row${x.row.length===3?3:2}">${x.row.map(y=>field(y,r.d)).join('')}</div>`:field(x,r.d)).join('');
+  if(sec===0)h+=`<div style="margin-top:22px"><button class="btn del" id="delRec" type="button">Bu formu sil</button></div>`;
+  $('app').innerHTML=h;
+  document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>openRec(id,+c.dataset.s));
+  $('chips').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
+  if($('delRec'))$('delRec').onclick=()=>ask('Bu hastanın formu bu cihazdan kalıcı olarak silinecek. Emin misin?',()=>{store.recs=store.recs.filter(x=>x.id!==id);persist();home()});
+  $('prev').disabled=sec===0;$('next').disabled=sec===SECTIONS.length-1;
+  $('saved').textContent=canSave?'Bu cihaza kaydedildi':'Kayıt yapılamıyor';
+  checks(r.d);window.scrollTo(0,0);
+}
+function field(x,d){
+  const v=d[x.k],id='f_'+x.k,hid=x.if&&!x.if(d)?' hidden':'';
+  if(x.h)return `<h3 class="gh" data-w="${x.k}"${hid}>${esc(x.h)}</h3>`;
+  if(x.t==='calc')return `<div class="f calc" data-w="${x.k}"${hid}><div class="lb">${esc(x.l)}</div><div class="cv" id="c_${x.k}">${esc(x.c(d))}</div></div>`;
+  if(x.t==='radio'||x.t==='checks'){
+    const sel=x.t==='radio'?(v&&v.v):(v||{}),blk=x.o.some(o=>o.d)?' blk':'';
+    return `<div class="f" data-w="${x.k}"${hid}><div class="lb">${esc(x.l)}</div><div class="opts">${x.o.map((o,i)=>{const on=x.t==='radio'?sel===o.v:!!sel[o.v];return `<label class="opt${blk}${on?' on':''}"><input type="${x.t==='radio'?'radio':'checkbox'}" name="${id}" id="${id}_${i}" data-k="${x.k}" data-v="${esc(o.v)}" data-t="${x.t}" ${on?'checked data-was="1"':''}>${o.d?`<span><b>${esc(o.v)}</b><small>${esc(o.d)}</small></span>`:esc(o.v)}</label>`}).join('')}</div>${x.o.filter(o=>o.x).map((o,i)=>{const on=x.t==='radio'?sel===o.v:!!sel[o.v];const tv=x.t==='radio'?(v&&v.v===o.v?v.x:''):(sel[o.v]&&sel[o.v].x);return `<div class="xt" ${on?'':'hidden'} data-xfor="${x.k}|${esc(o.v)}"><input type="text" id="${id}_x${i}" placeholder="${esc(o.v)}: ${esc(o.x)}" aria-label="${esc(o.v)}: ${esc(o.x)}" data-k="${x.k}" data-xv="${esc(o.v)}" data-t="${x.t}x" value="${esc(tv||'')}"></div>`}).join('')}<div class="hint" id="h_${x.k}"></div></div>`;
+  }
+  if(x.t==='lab'){const num=x.lo!=null||x.hi!=null;return `<div class="f" data-w="${x.k}"${hid}><div class="lb">${esc(x.l)}${x.ref?`<span class="ref">${esc(x.ref)}</span>`:''}</div><div class="row3 lab3">${[1,2,3].map(i=>`<input type="text" id="${id}${i}" data-k="${x.k}${i}" value="${esc(d[x.k+i]??'')}" placeholder="${i}. tarih" aria-label="${esc(x.l)}: ${i}. tarih"${num?' inputmode="decimal"':''}>`).join('')}</div><div class="warn" id="w_${x.k}"></div></div>`}
+  const typ={text:'text',num:'text',date:'date',time:'time'}[x.t];
+  const ph=x.ph?` placeholder="${esc(x.ph)}"`:'';
+  const inp=x.t==='area'?`<textarea id="${id}" data-k="${x.k}"${ph}>${esc(v||'')}</textarea>`:`<input type="${typ}" id="${id}" data-k="${x.k}" value="${esc(v??'')}"${ph}${x.t==='num'?' inputmode="decimal"':''}>`;
+  return `<div class="f" data-w="${x.k}"${hid}><label for="${id}">${esc(x.l)}</label>${inp}<div class="hint" id="h_${x.k}"></div><div class="warn" id="w_${x.k}"></div></div>`;
+}
+function checks(d){
+  const set=(k,t,html)=>{const e=$((html?'h_':'w_')+k);if(!e)return;if(html)e.innerHTML=t;else e.textContent=t};
+  set('taburcuTarihi',d.kabulTarihi&&d.taburcuTarihi&&d.taburcuTarihi<d.kabulTarihi?'Taburculuk tarihi kabul tarihinden önce olamaz.':'');
+  set('ameliyatTarihi',d.kabulTarihi&&d.ameliyatTarihi&&d.ameliyatTarihi<d.kabulTarihi?'Ameliyat tarihi kabul tarihinden önce görünüyor, kontrol et.':'');
+  const y=N(d.yas);set('yas',d.yas&&(y==null||y<0||y>120)?'Yaş 0 ile 120 arasında bir sayı olmalı.':'');
+  const bk=N(d.boy),kg=N(d.kilo);
+  set('boy',d.boy&&(bk==null||bk<40||bk>250)?'Boyu santimetre olarak gir (örn. 168).':'');
+  set('kilo',d.kilo&&(kg==null||kg<2||kg>350)?'Kiloyu kilogram olarak gir (örn. 72,5).':'');
+  const og=N(d.ogunOrani);set('ogunOrani',d.ogunOrani&&(og==null||og<0||og>100)?'Oran 0 ile 100 arasında olmalı.':'');
+  if(d.ameliyatTarihi){const g=Math.round((pd(today())-pd(d.ameliyatTarihi))/864e5);
+    set('postopGun',g>=0?`Ameliyat tarihine göre bugün postoperatif ${g}. gün. <button type="button" id="usePo">Bunu yaz</button>`:'Ameliyat henüz yapılmamış görünüyor.',true);
+    const b=$('usePo');if(b)b.onclick=()=>{rec().d.postopGun=String(g);$('f_postopGun').value=g;save()};
+  }else set('postopGun','',true);
+  const S=SECTIONS[view.sec];if(!S||!S.f)return;
+  flat(S.f).forEach(x=>{
+    const w=document.querySelector(`[data-w="${x.k}"]`);if(w&&x.if)w.hidden=!x.if(d);
+    if(x.t==='calc'){const c=$('c_'+x.k);if(c)c.textContent=x.c(d)}
+    if(x.hint){const h=$('h_'+x.k);if(h)h.textContent=x.hint(d)}
+    if(x.t==='lab')set(x.k,labUyari(x,d));
+    if(x.rng){const v=N(d[x.k]);set(x.k,d[x.k]&&(v==null||v<x.rng[0]||v>x.rng[1])?`Beklenen aralık ${x.rng[0]}–${x.rng[1]}; değeri kontrol et.`:'')}
+  });
+}
+function save(){const r=rec();if(!r)return;r.upd=Date.now();persist();checks(r.d)}
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.k;if(!k||!rec())return;const d=rec().d;
+  if(el.dataset.t==='radio'){d[k]={v:el.dataset.v,x:''}}
+  else if(el.dataset.t==='checks'){d[k]=d[k]||{};if(el.checked)d[k][el.dataset.v]={x:''};else delete d[k][el.dataset.v]}
+  else if(el.dataset.t==='radiox'){if(d[k]&&d[k].v===el.dataset.xv)d[k].x=el.value}
+  else if(el.dataset.t==='checksx'){if(d[k]&&d[k][el.dataset.xv])d[k][el.dataset.xv].x=el.value}
+  else d[k]=el.value;
+  if(el.dataset.t==='radio'||el.dataset.t==='checks'){
+    document.querySelectorAll(`input[name="f_${k}"]`).forEach(i=>i.closest('.opt').classList.toggle('on',i.checked));
+    document.querySelectorAll(`[data-xfor^="${k}|"]`).forEach(b=>{const ov=b.dataset.xfor.slice(k.length+1);const on=el.dataset.t==='radio'?d[k]&&d[k].v===ov:!!(d[k]&&d[k][ov]);b.hidden=!on;if(!on)b.querySelector('input').value=''});
+  }
+  if(k==='hastaAd'){const h=document.querySelector('#hdr h1');if(h)h.textContent=el.value||'Adsız hasta'}
+  save();
+},true);
+/* Seçili radyoya tekrar dokununca seçimi kaldır */
+document.addEventListener('click',e=>{
+  const el=e.target;if(el.type!=='radio'||!el.dataset.k)return;
+  if(el.dataset.was==='1'){el.checked=false;el.dataset.was='';const d=rec().d;delete d[el.dataset.k];el.closest('.opt').classList.remove('on');document.querySelectorAll(`[data-xfor^="${el.dataset.k}|"]`).forEach(b=>{b.hidden=true;b.querySelector('input').value=''});save()}
+  document.querySelectorAll(`input[name="${el.name}"]`).forEach(i=>i.dataset.was=i.checked?'1':'');
+});
+$('prev').onclick=()=>openRec(view.cur,Math.max(0,view.sec-1));
+$('next').onclick=()=>openRec(view.cur,Math.min(SECTIONS.length-1,view.sec+1));
+
+function ask(t,yes){$('dlgT').textContent=t;$('dlg').classList.add('open');$('dlgNo').onclick=()=>$('dlg').classList.remove('open');$('dlgYes').onclick=()=>{$('dlg').classList.remove('open');yes()}}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3500)}
+
+/* ---------- PDF ---------- */
+function val(x,d){
+  const v=d[x.k];
+  if(x.t==='calc')return x.c(d);
+  if(x.t==='radio')return v&&v.v?v.v+(v.x?' ('+v.x+')':''):'';
+  if(x.t==='checks')return v?Object.keys(v).map(o=>o+(v[o].x?' ('+v[o].x+')':'')).join(', '):'';
+  if(x.t==='date')return trDate(v);
+  if(x.t==='lab')return [1,2,3].map(i=>{const t=d[x.k+i];if(t==null||String(t).trim()==='')return '';const f=labDurum(x,t,d);return (d['labT'+i]?trDate(d['labT'+i]):i+'. tarih')+': '+t+(f?' ('+f+')':'')}).filter(Boolean).join(' · ');
+  if(x.k==='postopGun'&&v!==undefined&&v!=='')return v+'. gün';
+  return v??'';
+}
+function pdfDoc(r){
+  const d=r.d,body=[{text:'AKDENİZ ÜNİVERSİTESİ\nHEMŞİRELİK FAKÜLTESİ\nCERRAHİ HASTALIKLARI HEMŞİRELİĞİ\nHASTA BAKIMINA İLİŞKİN VERİ TOPLAMA DEĞERLENDİRME FORMU',style:'title'}];
+  const lay={hLineColor:'#c9d3de',vLineColor:'#c9d3de',paddingTop:()=>4,paddingBottom:()=>4};
+  SECTIONS.filter(s=>s.f).forEach(s=>{
+    body.push({text:s.t.toLocaleUpperCase('tr-TR'),style:'h'});
+    let rows=[];const flush=()=>{if(rows.length)body.push({table:{widths:[170,'*'],body:rows},layout:lay});rows=[]};
+    flat(s.f).forEach(x=>{
+      if(x.if&&!x.if(d))return;
+      if(x.pif&&!x.pif(d))return;
+      if(x.h){flush();body.push({text:x.h,style:'h2'});return}
+      rows.push([{text:x.l+(x.ref?' ['+x.ref+']':''),bold:true},String(val(x,d))||'—']);
+    });
+    flush();
+  });
+  return {pageSize:'A4',pageMargins:[40,40,40,50],content:body,
+    footer:(c,n)=>({columns:[{text:'Oluşturma: '+new Date().toLocaleString('tr-TR'),fontSize:8,color:'#666'},{text:c+' / '+n,alignment:'right',fontSize:8,color:'#666'}],margin:[40,10,40,0]}),
+    styles:{title:{fontSize:12,bold:true,alignment:'center',margin:[0,0,0,16]},h:{fontSize:11,bold:true,color:'#0b4f8a',margin:[0,14,0,6]},h2:{fontSize:10,bold:true,margin:[0,8,0,4]}},
+    defaultStyle:{fontSize:10}};
+}
+$('pdf').onclick=async()=>{
+  const r=rec();if(!r)return;
+  if(!window.pdfMake||!pdfMake.createPdf){toast('PDF aracı yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');return}
+  const name=('VTF_'+(r.d.hastaAd||'hasta')+'_'+today()).replace(/[^\wçğıöşüÇĞİÖŞÜ.-]+/g,'_')+'.pdf';
+  const pdf=pdfMake.createPdf(pdfDoc(r));
+  let dl=null;try{dl=window.claude?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
+  pdf.getBlob(async b=>{
+    if(dl){try{await dl.save({filename:name,data:b});toast('PDF hazırlandı.')}catch(e){toast('PDF kaydedilmedi.')}return}
+    const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('PDF indirildi: '+name);
+  });
+};
+
+/* ---------- Başlat ---------- */
+function start(d){load(d);if(view.cur&&rec())openRec(view.cur,view.sec||0);else home()}
+window.claude?.hot?.snapshot?.(()=>({store,view}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
