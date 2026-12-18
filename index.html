@@ -666,7 +666,8 @@ const SECTIONS=[
   {k:'bkOgrenci',l:'Öğrencinin adı soyadı (1. bölümden)',t:'calc',c:d=>d.ogrenciAd&&String(d.ogrenciAd).trim()?String(d.ogrenciAd).trim():'1. bölümde girilince buraya gelir.'},
   {k:'bkSay',l:'Problemler',t:'calc',c:d=>{let c=0;for(let i=1;i<=BK_N;i++)if(dolu(d['bk'+i+'Tani']))c++;return c?c+' problem girildi.'+(c===BK_N?' Alan doldu.':''):'Henüz problem yok. Tanıyı yazdığında bir sonraki problem açılır.'}},
   ...slotlar('bk',BK_N,'Problem',i=>{const p='bk'+i;const r=[
-   {row:[{k:p+'Tarih',l:'Tarih',t:'date'},{k:p+'Tur',l:'Tür',t:'radio',o:[{v:'G'},{v:'P'},{v:'O'},{v:'PK'}]}]},
+   {k:p+'Tarih',l:'Tarih',t:'date'},
+   {k:p+'Tur',l:'Tür',t:'radio',pd:1,o:[{v:'G',d:'Gerçek'},{v:'P',d:'Potansiyel (risk)'},{v:'O',d:'Olası'},{v:'PK',d:'Kolaboratif problem'}]},
    {k:p+'Tani',l:'Hemşirelik tanısı / kolaboratif problem',t:'area'},
    {k:p+'Eti',l:'Etiyolojik faktörler',t:'area'},
    {k:p+'Tanim',l:'Tanımlayıcı kriterler',t:'area'},
@@ -801,7 +802,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 function val(x,d){
   const v=d[x.k];
   if(x.t==='calc')return x.c(d);
-  if(x.t==='radio')return v&&v.v?v.v+(v.x?' ('+v.x+')':''):'';
+  if(x.t==='radio'){if(!(v&&v.v))return '';const o=x.pd&&x.o.find(o=>o.v===v.v);return v.v+(o&&o.d?' · '+o.d:'')+(v.x?' ('+v.x+')':'')}
   if(x.t==='checks')return v?Object.keys(v).map(o=>o+(v[o].x?' ('+v[o].x+')':'')).join(', '):'';
   if(x.t==='date')return trDate(v);
   if(x.t==='lab')return [1,2,3].map(i=>{const t=d[x.k+i];if(t==null||String(t).trim()==='')return '';const f=labDurum(x,t,d);return (d['labT'+i]?trDate(d['labT'+i]):i+'. tarih')+': '+t+(f?' ('+f+')':'')}).filter(Boolean).join(' · ');
