@@ -63,7 +63,7 @@ textarea{min-height:88px;resize:vertical}
 .opt.blk input{margin-top:2px;flex:none}
 .opt small{display:block;color:var(--mut);font-size:13px;line-height:1.35;font-weight:400;margin-top:2px}
 [hidden]{display:none!important}
-.teslim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:22px}.teslim h3{margin:0 0 6px;font-size:15px}.teslim p{font-size:13px;color:var(--mut);margin:0 0 10px}.kilit{background:#fff4e5;border:1px solid #f0c27b;color:#7a4a00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}.rozet{display:inline-block;font-size:11px;background:#fff4e5;color:#7a4a00;border-radius:8px;padding:1px 6px;margin-left:6px}
+.teslim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:22px}.teslim h3{margin:0 0 6px;font-size:15px}.teslim p{font-size:13px;color:var(--mut);margin:0 0 10px}.kilit{background:#fff4e5;border:1px solid #f0c27b;color:#7a4a00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}.kilit.acil{background:#fde8e8;border-color:#e59a9a;color:#8a1f1f;font-weight:600}.rozet{display:inline-block;font-size:11px;background:#fff4e5;color:#7a4a00;border-radius:8px;padding:1px 6px;margin-left:6px}
 .soonbox{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--mut)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
@@ -215,6 +215,8 @@ const E=[{v:'Evet'}],EH=[{v:'Evet'},{v:'Hayır',x:'Açıklayınız'}],EHd=[{v:'E
 const SECTIONS=[
  {id:'tanitim',t:'Hasta tanıtım bilgileri',p:'Sayfa 1',f:[
   {k:'ogrenciAd',l:'Öğrenci adı soyadı',t:'text'},
+  {k:'sube',l:'Şube',t:'radio',o:[{v:'A'},{v:'B'}]},
+  {k:'subeBilgi',l:'Teslim',t:'calc',c:()=>subeBilgi(rec()),pif:()=>false},
   {k:'hastaAd',l:'Hasta adı soyadı (baş harfler)',t:'text',ph:'Örn. A.Y.'},
   {k:'dosyaNo',l:'Dosya no',t:'text'},
   {row:[{k:'kabulTarihi',l:'Kabul tarihi',t:'date'},{k:'taburcuTarihi',l:'Taburculuk tarihi',t:'date'}]},
@@ -710,7 +712,35 @@ function kanon(v){if(v==null||v==='')return undefined;if(typeof v!=='object')ret
 function icerikKodu(d){const str=JSON.stringify(kanon(d)||{});let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
   const x=((h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')).toUpperCase();return x.slice(0,4)+'-'+x.slice(4,8)}
-const zaman=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const TZ={timeZone:'Europe/Istanbul'};
+const zaman=t=>new Date(t).toLocaleString('tr-TR',{...TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const gunSaat=t=>new Date(t).toLocaleString('tr-TR',{...TZ,weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+/* ---------- Teslim kilidi (şubeye göre) ---------- */
+const AYAR_VARSAYILAN={subeler:{A:{gun:'carsamba',saat:'12:00'},B:{gun:'cuma',saat:'12:00'}},istisnalar:[]};
+let ayar=AYAR_VARSAYILAN,saatFark=0;const OFS=3*3600e3; // Türkiye UTC+3, yaz saati yok
+const GUNLER={pazar:0,pazartesi:1,sali:2,carsamba:3,persembe:4,cuma:5,cumartesi:6};
+const gunNo=g=>GUNLER[String(g||'').toLocaleLowerCase('tr-TR').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').trim()];
+function simdi(){const t=Math.max(Date.now()+saatFark,store.maxT||0);if(t>(store.maxT||0))store.maxT=t;return t}
+function yerelUTC(str){const m=String(str||'').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-OFS:null}
+function teslimAni(r){if(!r||!r.d.sube||!r.d.sube.v)return null;const sb=ayar.subeler&&ayar.subeler[r.d.sube.v];if(!sb)return null;
+  const g=gunNo(sb.gun),hm=String(sb.saat||'12:00').split(':').map(Number);if(g==null)return null;
+  const L=new Date((r.cr||Date.now())+OFS);
+  for(let i=0;i<=7;i++){const c=Date.UTC(L.getUTCFullYear(),L.getUTCMonth(),L.getUTCDate()+i,hm[0],hm[1]||0);
+    if(new Date(c).getUTCDay()!==g||c<=L.getTime())continue;
+    const tarih=new Date(c).toISOString().slice(0,10);const ist=(ayar.istisnalar||[]).find(x=>x&&x.sube===r.d.sube.v&&x.tarih===tarih);
+    const y=ist?yerelUTC(ist.yeni):null;return y!=null?y:c-OFS}
+  return null}
+function subeBilgi(r){if(!r)return '';if(!r.d.sube||!r.d.sube.v)return 'Şubeni seç. Bu cihazdaki tüm formlarında geçerli olur ve sonradan değiştirilemez. PDF için gerekli.';
+  if(r.lock)return 'Şube '+r.d.sube.v+' · Kilitlendi: '+zaman(r.lock);const t=teslimAni(r);return 'Şube '+r.d.sube.v+' · Son teslim: '+(t?gunSaat(t):'ayar bulunamadı')+'. Bu saatte form kilitlenir.'}
+function kalanYazi(ms){const dk=Math.max(0,Math.floor(ms/60000));return dk>=60?Math.floor(dk/60)+' saat '+(dk%60)+' dakika kaldı':dk+' dakika kaldı'}
+function kilitKontrol(r){if(!r||r.lock)return false;const t=teslimAni(r);if(t&&simdi()>=t){r.lock=t;persist();return true}return false}
+async function ayarYukle(){try{const res=await fetch('config.json?t='+Date.now(),{cache:'no-store'});if(!res.ok)return;const j=await res.json();if(j&&j.subeler)ayar=j;
+  const dh=res.headers.get('Date');if(dh&&!res.headers.get('X-Onbellek')){const sv=Date.parse(dh);if(!isNaN(sv)){saatFark=sv-Date.now();store.maxT=sv;persist()}}}catch(e){}
+  const r=rec();if(r&&kilitKontrol(r))openRec(view.cur,view.sec)}
+setInterval(()=>{const r=rec();if(!r)return;if(kilitKontrol(r)){openRec(view.cur,view.sec);toast('Teslim süresi doldu, form kilitlendi. PDF alabilirsin.');return}bantGuncelle(r)},30000);
+function bantHtml(r){if(!r||r.lock)return '';const t=teslimAni(r);if(!t)return '';const k=t-simdi();if(k>24*3600e3)return '';
+  return `<div class="kilit${k<=2*3600e3?' acil':''}" id="bant">Teslim: ${esc(gunSaat(t))} · ${esc(kalanYazi(k))}. Bu saatte form kilitlenir.</div>`}
+function bantGuncelle(r){const b=$('bant');if(!b)return;const t=teslimAni(r);if(!t)return;const k=t-simdi();b.textContent='Teslim: '+gunSaat(t)+' · '+kalanYazi(k)+'. Bu saatte form kilitlenir.';b.classList.toggle('acil',k<=2*3600e3)}
 
 /* ---------- Görünümler ---------- */
 function home(){
@@ -720,26 +750,26 @@ function home(){
   $('app').innerHTML=`
    <p class="note">${canSave?'Formlar yalnızca bu cihazda saklanır, internete gönderilmez. Bitirince PDF alıp teslim edersin.':'Bu tarayıcı kayıt yapmaya izin vermiyor. Formu doldurduğun oturumda PDF almayı unutma.'}</p>
    <button class="btn pri" id="new" type="button">Yeni form başlat</button>
-   <div class="list">${recs.length?recs.map(r=>`<div class="rec"><div class="grow"><b>${esc(r.d.hastaAd||'Adsız hasta')}${r.lock?'<span class="rozet">Teslim edildi</span>':''}</b><span>${esc(r.d.tibbiTani||'Tanı girilmedi')} · ${esc(new Date(r.upd).toLocaleDateString('tr-TR'))}</span></div><button class="btn" data-open="${esc(r.id)}" type="button">Aç</button></div>`).join(''):'<div class="empty">Henüz form yok. “Yeni form başlat” ile ilk hastanı ekle.</div>'}</div>`;
-  $('new').onclick=()=>{const r={id:'r'+Date.now().toString(36),cr:Date.now(),upd:Date.now(),d:{}};store.recs.push(r);persist();openRec(r.id,0)};
+   <div class="list">${recs.length?recs.map(r=>`<div class="rec"><div class="grow"><b>${esc(r.d.hastaAd||'Adsız hasta')}${r.lock?'<span class="rozet">Kilitli</span>':''}</b><span>${esc(r.d.tibbiTani||'Tanı girilmedi')} · ${esc(new Date(r.upd).toLocaleDateString('tr-TR'))}</span></div><button class="btn" data-open="${esc(r.id)}" type="button">Aç</button></div>`).join(''):'<div class="empty">Henüz form yok. “Yeni form başlat” ile ilk hastanı ekle.</div>'}</div>`;
+  $('new').onclick=()=>{const t=simdi(),r={id:'r'+Date.now().toString(36),cr:t,upd:Date.now(),d:store.sube?{sube:{v:store.sube}}:{}};store.recs.push(r);persist();openRec(r.id,0)};
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRec(b.dataset.open,0));
 }
 function openRec(id,sec){
-  view.cur=id;view.sec=sec;const r=rec();if(!r)return home();
+  view.cur=id;view.sec=sec;const r=rec();if(!r)return home();if(store.sube&&!(r.d.sube&&r.d.sube.v)&&!r.lock){r.d.sube={v:store.sube};persist()}kilitKontrol(r);
   $('hdr').innerHTML='<button id="back" type="button">‹ Formlar</button><div style="flex:1;text-align:right"><h1 style="font-size:16px">'+esc(r.d.hastaAd||'Adsız hasta')+'</h1><p>'+esc(SECTIONS[sec].p)+'</p></div>';
   $('back').onclick=home;$('bar').hidden=false;
   const S=SECTIONS[sec];
   let h=`<div class="chips" id="chips">${SECTIONS.map((s,i)=>`<button type="button" class="chip${i===sec?' on':''}${s.f?'':' soon'}" data-s="${i}">${i+1}. ${esc(s.t)}</button>`).join('')}</div>
    <h2>${esc(S.t)}</h2><p class="sub">Formdaki ${esc(S.p.toLowerCase())}</p>`;
-  if(r.lock)h+=`<div class="kilit">Bu form ${esc(zaman(r.lock))} tarihinde teslim edildi ve kilitlendi. Düzenlenemez, yalnızca PDF alınabilir.</div>`;
+  if(r.lock)h+=`<div class="kilit">Teslim süresi doldu: form ${esc(zaman(r.lock))} itibarıyla kilitli. Düzenlenemez, yalnızca PDF alınabilir.</div>`;else h+=bantHtml(r);
   if(!S.f)h+='<div class="soonbox">Bu bölüm sıradaki adımlarda eklenecek.</div>';
   else h+=S.f.map(x=>x.row?`<div class="row${x.row.length===3?3:2}">${x.row.map(y=>field(y,r.d)).join('')}</div>`:field(x,r.d)).join('');
-  if(sec===SECTIONS.length-1)h+=r.lock?`<div class="teslim"><h3>Teslim edildi</h3><p>${esc(zaman(r.lock))} · Sürüm ${r.ver||1} · İçerik kodu ${esc(icerikKodu(r.d))}</p></div>`
+  if(sec===SECTIONS.length-1)h+=r.lock?`<div class="teslim"><h3>Kilitlendi</h3><p>${esc(zaman(r.lock))} · Sürüm ${r.ver||1} · İçerik kodu ${esc(icerikKodu(r.d))}</p></div>`
    :`<div class="teslim"><h3>PDF kayıtları</h3><p id="tsay">Şu ana kadar ${r.ver||0} PDF alındı · Şimdiki içerik kodu ${esc(icerikKodu(r.d))}</p></div>`;
   if(sec===0)h+=`<div style="margin-top:22px"><button class="btn del" id="delRec" type="button">Bu formu sil</button></div>`;
   $('app').innerHTML=h;
   if(r.lock)document.querySelectorAll('#app .f input,#app .f textarea,#app .f select,#app .f button').forEach(e=>e.disabled=true);
-  if($('kilitle'))$('kilitle').onclick=()=>ask('Formu teslim edip kilitliyorsun. Kilitledikten sonra form düzenlenemez ve kilit uygulamadan açılamaz; yalnızca PDF alabilirsin. Emin misin?',()=>{r.lock=Date.now();r.ver=(r.ver||0)+1;r.upd=Date.now();persist();openRec(id,view.sec);toast('Form kilitlendi. Şimdi PDF alıp teslim edebilirsin.')});
+  if(r.d.sube&&r.d.sube.v)document.querySelectorAll('#app input[data-k="sube"]').forEach(e=>e.disabled=true);
   document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>openRec(id,+c.dataset.s));
   $('chips').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
   if($('delRec'))$('delRec').onclick=()=>ask('Bu hastanın formu bu cihazdan kalıcı olarak silinecek. Emin misin?',()=>{store.recs=store.recs.filter(x=>x.id!==id);persist();home()});
@@ -785,7 +815,7 @@ function checks(d){
 }
 function save(){const r=rec();if(!r||r.lock)return;r.upd=Date.now();persist();checks(r.d);if($('tsay'))$('tsay').textContent='Şu ana kadar '+(r.ver||0)+' PDF alındı · Şimdiki içerik kodu '+icerikKodu(r.d)}
 document.addEventListener('input',e=>{
-  const el=e.target,k=el.dataset.k;if(!k||!rec()||rec().lock)return;const d=rec().d;
+  const el=e.target,k=el.dataset.k;if(!k||!rec()||rec().lock)return;if(kilitKontrol(rec())){openRec(view.cur,view.sec);toast('Teslim süresi doldu, form kilitlendi. Değişiklik kaydedilmedi.');return}const d=rec().d;if(k==='sube'&&d.sube&&d.sube.v){openRec(view.cur,view.sec);return}
   if(el.dataset.t==='radio'){d[k]={v:el.dataset.v,x:''}}
   else if(el.dataset.t==='checks'){d[k]=d[k]||{};if(el.checked)d[k][el.dataset.v]={x:''};else delete d[k][el.dataset.v]}
   else if(el.dataset.t==='radiox'){if(d[k]&&d[k].v===el.dataset.xv)d[k].x=el.value}
@@ -796,11 +826,11 @@ document.addEventListener('input',e=>{
     document.querySelectorAll(`[data-xfor^="${k}|"]`).forEach(b=>{const ov=b.dataset.xfor.slice(k.length+1);const on=el.dataset.t==='radio'?d[k]&&d[k].v===ov:!!(d[k]&&d[k][ov]);b.hidden=!on;if(!on)b.querySelector('input').value=''});
   }
   if(k==='hastaAd'){const h=document.querySelector('#hdr h1');if(h)h.textContent=el.value||'Adsız hasta'}
-  save();
+  save();if(k==='sube'){if(!store.sube){store.sube=d.sube.v;persist()}openRec(view.cur,view.sec)}
 },true);
 /* Seçili radyoya tekrar dokununca seçimi kaldır */
 document.addEventListener('click',e=>{
-  const el=e.target;if(el.type!=='radio'||!el.dataset.k||!rec()||rec().lock)return;
+  const el=e.target;if(el.type!=='radio'||!el.dataset.k||!rec()||rec().lock||el.dataset.k==='sube')return;
   if(el.dataset.was==='1'){el.checked=false;el.dataset.was='';const d=rec().d;delete d[el.dataset.k];el.closest('.opt').classList.remove('on');document.querySelectorAll(`[data-xfor^="${el.dataset.k}|"]`).forEach(b=>{b.hidden=true;b.querySelector('input').value=''});save()}
   document.querySelectorAll(`input[name="${el.name}"]`).forEach(i=>i.dataset.was=i.checked?'1':'');
 });
@@ -821,8 +851,8 @@ function val(x,d){
   if(x.k==='postopGun'&&v!==undefined&&v!=='')return v+'. gün';
   return v??'';
 }
-function pdfDoc(r,m){m=m||{ver:r.ver||1,kod:icerikKodu(r.d),zaman:Date.now()};
-  const d=r.d,body=[{text:'AKDENİZ ÜNİVERSİTESİ\nHEMŞİRELİK FAKÜLTESİ\nCERRAHİ HASTALIKLARI HEMŞİRELİĞİ\nHASTA BAKIMINA İLİŞKİN VERİ TOPLAMA DEĞERLENDİRME FORMU',style:'title'}];
+function pdfDoc(r,m){m=m||{ver:r.ver||1,kod:icerikKodu(r.d),zaman:simdi()};
+  const d=r.d,body=[{text:'AKDENİZ ÜNİVERSİTESİ\nHEMŞİRELİK FAKÜLTESİ\nCERRAHİ HASTALIKLARI HEMŞİRELİĞİ\nHASTA BAKIMINA İLİŞKİN VERİ TOPLAMA DEĞERLENDİRME FORMU\nŞube '+(d.sube&&d.sube.v||'?'),style:'title'}];
   const lay={hLineColor:'#c9d3de',vLineColor:'#c9d3de',paddingTop:()=>4,paddingBottom:()=>4};
   SECTIONS.filter(s=>s.f).forEach(s=>{
     body.push({text:s.t.toLocaleUpperCase('tr-TR'),style:'h'});
@@ -836,16 +866,18 @@ function pdfDoc(r,m){m=m||{ver:r.ver||1,kod:icerikKodu(r.d),zaman:Date.now()};
     flush();
   });
   return {pageSize:'A4',pageMargins:[40,40,40,50],content:body,
-    footer:(c,n)=>({columns:[{text:'Oluşturma: '+zaman(m.zaman)+' · Sürüm '+m.ver+' · İçerik kodu '+m.kod+(r.lock?' · Teslim edildi: '+zaman(r.lock):''),fontSize:8,color:'#666',width:'*'},{text:c+' / '+n,alignment:'right',fontSize:8,color:'#666',width:40}],margin:[40,10,40,0]}),
+    footer:(c,n)=>({columns:[{text:'Şube '+(r.d.sube&&r.d.sube.v||'?')+' · Form açılışı: '+zaman(r.cr)+' · PDF: '+zaman(m.zaman)+' · Sürüm '+m.ver+' · İçerik kodu '+m.kod+(r.lock?' · Kilitlendi: '+zaman(r.lock):''),fontSize:7,color:'#666',width:'*'},{text:c+' / '+n,alignment:'right',fontSize:8,color:'#666',width:40}],margin:[40,10,40,0]}),
     styles:{title:{fontSize:12,bold:true,alignment:'center',margin:[0,0,0,16]},h:{fontSize:11,bold:true,color:'#0b4f8a',margin:[0,14,0,6]},h2:{fontSize:10,bold:true,margin:[0,8,0,4]}},
     defaultStyle:{fontSize:10}};
 }
 $('pdf').onclick=async()=>{
   const r=rec();if(!r)return;
+  if(!r.d.sube||!r.d.sube.v){toast('PDF için önce Hasta tanıtım bilgilerinde şubeni seç.');openRec(view.cur,0);return}
+  if(kilitKontrol(r))openRec(view.cur,view.sec);
   if(!window.pdfMake||!pdfMake.createPdf){toast('PDF aracı yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.');return}
-  if(!r.lock){r.ver=(r.ver||0)+1;persist()}
-  const m={ver:r.ver,kod:icerikKodu(r.d),zaman:Date.now()};
-  const name=('VTF_'+(r.d.hastaAd||'hasta')+'_'+today()+'_s'+r.ver+(r.lock?'_teslim':'')).replace(/[^\wçğıöşüÇĞİÖŞÜ.-]+/g,'_')+'.pdf';
+  if(!r.lock||!r.ver){r.ver=(r.ver||0)+1;persist()}
+  const m={ver:r.ver,kod:icerikKodu(r.d),zaman:simdi()};
+  const name=('VTF_'+r.d.sube.v+'_'+(r.d.hastaAd||'hasta')+'_'+today()+'_s'+r.ver+(r.lock?'_kilitli':'')).replace(/[^\wçğıöşüÇĞİÖŞÜ.-]+/g,'_')+'.pdf';
   const pdf=pdfMake.createPdf(pdfDoc(r,m));if($('tsay'))$('tsay').textContent='Şu ana kadar '+r.ver+' PDF alındı · Şimdiki içerik kodu '+m.kod;
   let dl=null;try{dl=window.claude?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){}
   pdf.getBlob(async b=>{
@@ -855,7 +887,8 @@ $('pdf').onclick=async()=>{
 };
 
 /* ---------- Başlat ---------- */
-function start(d){load(d);if(view.cur&&rec())openRec(view.cur,view.sec||0);else home()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ayarYukle()});
+function start(d){load(d);ayarYukle();if(view.cur&&rec())openRec(view.cur,view.sec||0);else home()}
 window.claude?.hot?.snapshot?.(()=>({store,view}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}

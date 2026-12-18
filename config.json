@@ -1,0 +1,10 @@
+{
+  "aciklama": "Teslim kilidi ayarlari. gun: pazartesi, sali, carsamba, persembe, cuma, cumartesi, pazar. saat: SS:DD (Turkiye saati). istisnalar: bir haftanin teslimini ertelemek icin.",
+  "subeler": {
+    "A": { "gun": "carsamba", "saat": "12:00" },
+    "B": { "gun": "cuma", "saat": "12:00" }
+  },
+  "istisnalar": [
+    { "sube": "A", "tarih": "2000-01-05", "yeni": "2000-01-06 12:00" }
+  ]
+}
