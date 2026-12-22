@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: uygulama dosyalarını ve PDF kütüphanesini önbelleğe alır.
-const C='vtf-v3';
+const C='vtf-v4';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./config.json',
  'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js',
  'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js'];

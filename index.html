@@ -82,6 +82,7 @@ textarea{min-height:88px;resize:vertical}
 <header><div class="in" id="hdr"><div style="flex:1"><h1>Veri toplama formu</h1><p>Cerrahi Hastalıkları Hemşireliği · HMF 202</p></div></div></header>
 <main id="app"><p class="note">Yükleniyor…</p></main>
 <div class="bar" id="bar" hidden><div class="in"><button class="btn" id="prev" type="button">Önceki</button><span class="grow" id="saved"></span><button class="btn" id="next" type="button">Sonraki</button><button class="btn pri" id="pdf" type="button">PDF al</button></div></div>
+<div class="dlg" id="sdlg" role="dialog" aria-modal="true"><div class="box"><p><b>Önce şubeni seç</b></p><p id="sdlgT"></p><div class="acts"><button class="btn" id="sdlgNo" type="button">Vazgeç</button><button class="btn pri" data-sube="A" type="button">A şube</button><button class="btn pri" data-sube="B" type="button">B şube</button></div></div></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box"><p id="dlgT"></p><div class="acts"><button class="btn" id="dlgNo" type="button">Vazgeç</button><button class="btn pri" id="dlgYes" type="button">Tamam</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js" defer></script>
@@ -751,11 +752,11 @@ function home(){
    <p class="note">${canSave?'Formlar yalnızca bu cihazda saklanır, internete gönderilmez. Bitirince PDF alıp teslim edersin.':'Bu tarayıcı kayıt yapmaya izin vermiyor. Formu doldurduğun oturumda PDF almayı unutma.'}</p>
    <button class="btn pri" id="new" type="button">Yeni form başlat</button>
    <div class="list">${recs.length?recs.map(r=>`<div class="rec"><div class="grow"><b>${esc(r.d.hastaAd||'Adsız hasta')}${r.lock?'<span class="rozet">Kilitli</span>':''}</b><span>${esc(r.d.tibbiTani||'Tanı girilmedi')} · ${esc(new Date(r.upd).toLocaleDateString('tr-TR'))}</span></div><button class="btn" data-open="${esc(r.id)}" type="button">Aç</button></div>`).join(''):'<div class="empty">Henüz form yok. “Yeni form başlat” ile ilk hastanı ekle.</div>'}</div>`;
-  $('new').onclick=()=>{const t=simdi(),r={id:'r'+Date.now().toString(36),cr:t,upd:Date.now(),d:store.sube?{sube:{v:store.sube}}:{}};store.recs.push(r);persist();openRec(r.id,0)};
+  $('new').onclick=()=>{const yeni=()=>{const t=simdi(),r={id:'r'+Date.now().toString(36),cr:t,upd:Date.now(),d:{sube:{v:store.sube}}};store.recs.push(r);persist();openRec(r.id,0)};if(store.sube)yeni();else subeSec(yeni)};
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRec(b.dataset.open,0));
 }
 function openRec(id,sec){
-  view.cur=id;view.sec=sec;const r=rec();if(!r)return home();if(store.sube&&!(r.d.sube&&r.d.sube.v)&&!r.lock){r.d.sube={v:store.sube};persist()}kilitKontrol(r);
+  view.cur=id;view.sec=sec;const r=rec();if(!r)return home();if(!store.sube&&!(r.d.sube&&r.d.sube.v)&&!r.lock)return subeSec(()=>openRec(id,sec),home);if(store.sube&&!(r.d.sube&&r.d.sube.v)&&!r.lock){r.d.sube={v:store.sube};persist()}kilitKontrol(r);
   $('hdr').innerHTML='<button id="back" type="button">‹ Formlar</button><div style="flex:1;text-align:right"><h1 style="font-size:16px">'+esc(r.d.hastaAd||'Adsız hasta')+'</h1><p>'+esc(SECTIONS[sec].p)+'</p></div>';
   $('back').onclick=home;$('bar').hidden=false;
   const S=SECTIONS[sec];
@@ -837,6 +838,12 @@ document.addEventListener('click',e=>{
 $('prev').onclick=()=>openRec(view.cur,Math.max(0,view.sec-1));
 $('next').onclick=()=>openRec(view.cur,Math.min(SECTIONS.length-1,view.sec+1));
 
+function gunAdi(sb){const g=ayar.subeler&&ayar.subeler[sb];if(!g)return '';const ad={pazartesi:'Pazartesi',sali:'Salı',carsamba:'Çarşamba',persembe:'Perşembe',cuma:'Cuma',cumartesi:'Cumartesi',pazar:'Pazar'}[g.gun]||g.gun;return ad+' '+g.saat}
+function subeSec(ok,iptal){const kapat=()=>$('sdlg').classList.remove('open');
+  $('sdlgT').textContent='Şube bu cihazdaki tüm formlarına geçer ve sonradan değiştirilemez. Formun, açıldıktan sonraki ilk teslim saatinde kilitlenir. A şube: '+gunAdi('A')+' · B şube: '+gunAdi('B')+'.';
+  $('sdlg').classList.add('open');$('sdlgNo').onclick=()=>{kapat();if(iptal)iptal()};
+  document.querySelectorAll('#sdlg [data-sube]').forEach(b=>b.onclick=()=>{const v=b.dataset.sube;kapat();
+    ask(v+' şube seçilecek (son teslim: '+gunAdi(v)+'). Bu seçim sonradan değiştirilemez. Onaylıyor musun?',()=>{store.sube=v;persist();ok(v)})})}
 function ask(t,yes){$('dlgT').textContent=t;$('dlg').classList.add('open');$('dlgNo').onclick=()=>$('dlg').classList.remove('open');$('dlgYes').onclick=()=>{$('dlg').classList.remove('open');yes()}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3500)}
 
